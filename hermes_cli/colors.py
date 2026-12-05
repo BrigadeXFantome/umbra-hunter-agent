@@ -1,4 +1,4 @@
-"""Shared ANSI color utilities for Hermes CLI modules."""
+"""Shared ANSI color utilities and Umbra Hunter brand accents."""
 
 import os
 import sys
@@ -15,6 +15,9 @@ class Colors:
     RESET = "\033[0m"
     BOLD = "\033[1m"
     DIM = "\033[2m"
+    VIOLET = "\033[38;2;167;139;250m"
+    AMBER = "\033[38;2;251;191;36m"
+    SLATE = "\033[38;2;100;116;139m"
     RED = "\033[31m"
     GREEN = "\033[32m"
     YELLOW = "\033[33m"

@@ -62,11 +62,10 @@ _HERMES_BRANDING: dict[str, str] = _branding(
 
 _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
     "default": {
-        "name": "default", "description": "Classic Hermes — gold and kawaii",
-        # Dark-authored; values match the TUI's DARK_THEME so both render the same gold.
+        "name": "default", "description": "Umbra Hunter — violet, amber, and slate",
         "colors": {
-            "banner_border": "#CD7F32", "banner_title": "#FFD700", "banner_accent": "#FFBF00",
-            "banner_dim": "#B8860B", "banner_text": "#FFF8DC", "ui_accent": "#FFBF00",
+            "banner_border": "#64748B", "banner_title": "#A78BFA", "banner_accent": "#FBBF24",
+            "banner_dim": "#64748B", "banner_text": "#E2E8F0", "ui_accent": "#FFBF00",
             "ui_label": "#DAA520", "ui_ok": "#4caf50", "ui_error": "#ef5350", "ui_warn": "#ffa726",
             "prompt": "#FFF8DC", "input_rule": "#CD7F32", "response_border": "#FFD700",
             "status_bar_bg": "#1a1a2e", "status_bar_text": "#C0C0C0",
@@ -76,14 +75,10 @@ _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
             "session_border": "#8B8682", "completion_menu_bg": "#1a1a2e",
             "completion_menu_current_bg": "#333355", "selection_bg": "#3a3a55",
             "shell_dollar": "#4dabf7", "voice_status_bg": "#1a1a2e"},
-        # Light overlay (merged onto `colors`). Goldenrod ladder: on white the vivid
-        # #FFD700/#FFBF00 read as glare and WCAG-darkened mustard (#867000) as mud; the
-        # statusbar's goldenrod family (#B8860B/#DAA520) keeps the hue, tames saturation.
-        # Hierarchy on white: ink body 8.9:1 > fade 5.2 > label 3.7 > muted 3.3 > title 2.7 >
-        # headers 2.4. Fills (*_bg) flip the dark navy surfaces to light polarity.
+        # Light overlay (merged onto `colors`) keeps brand colors legible on white.
         "light_colors": {
-            "banner_title": "#C8961E", "banner_accent": "#D89B04", "banner_dim": "#B8860B",
-            "banner_text": "#5C4718", "ui_accent": "#D89B04", "ui_label": "#A97E10",
+            "banner_title": "#6D28D9", "banner_accent": "#946200", "banner_dim": "#475569",
+            "banner_text": "#334155", "ui_accent": "#D89B04", "ui_label": "#A97E10",
             "ui_ok": "#2E7D32", "ui_error": "#C62828", "ui_warn": "#D97706", "prompt": "#5C4718",
             "response_border": "#C8961E", "session_label": "#A97E10", "status_bar_text": "#6F6F6F",
             "status_bar_strong": "#C8961E", "status_bar_dim": "#9A8A5A",
