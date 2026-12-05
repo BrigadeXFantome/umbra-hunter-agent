@@ -78,6 +78,7 @@ def profile_gateway_restart_env(home: Optional[str]) -> Optional[dict[str, str]]
     env = {k: v for k, v in os.environ.items() if k.upper() not in strip and k != "_HERMES_GATEWAY"}
     strip_launch_profile_env(env, target)  # what the launch .env/sources supplied, and its gates (#113270)
     env["HERMES_HOME"] = str(target)
+    env["UMBRA_HUNTER_HOME"] = str(target)
     apply_scratch_tmp_env(env)
     env.update((k, v) for k, v in build_profile_secret_scope(target).items() if v is not None)
     return env

@@ -70,7 +70,17 @@ def _expand_hermes_home(path: str) -> Path:
 
 
 def _platform_default_hermes_home(environ: Mapping[str, str], user_home: Callable[[], Path]) -> Path:
-    """The platform default that *environ* names, with the literal data-directory suffix."""
+    """Umbra Hunter's platform default, with the literal data-directory suffix."""
+    suffix = environ.get("HERMES_DATA_DIR_SUFFIX", "")
+    if sys.platform == "win32":
+        local_appdata = environ.get("LOCALAPPDATA", "").strip()
+        base = Path(local_appdata) if local_appdata else user_home() / "AppData" / "Local"
+        return base / ("UmbraHunter" + suffix)
+    return user_home() / (".umbra-hunter" + suffix)
+
+
+def _platform_default_legacy_hermes_home(environ: Mapping[str, str], user_home: Callable[[], Path]) -> Path:
+    """The pre-rebrand Hermes home used as the explicit migration source."""
     suffix = environ.get("HERMES_DATA_DIR_SUFFIX", "")
     if sys.platform == "win32":
         local_appdata = environ.get("LOCALAPPDATA", "").strip()
@@ -82,6 +92,22 @@ def _platform_default_hermes_home(environ: Mapping[str, str], user_home: Callabl
 def _get_platform_default_hermes_home() -> Path:
     """Return the platform default with the literal data-directory suffix."""
     return _platform_default_hermes_home(os.environ, Path.home)
+
+
+def get_legacy_hermes_home() -> Path:
+    """Return the original Hermes home without applying either home environment override."""
+    return _platform_default_legacy_hermes_home(os.environ, Path.home)
+
+
+def get_umbra_hunter_home() -> Path:
+    """Return UMBRA_HUNTER_HOME when explicitly set, otherwise the new platform default."""
+    raw = os.environ.get("UMBRA_HUNTER_HOME", "").strip()
+    return _expand_hermes_home(raw) if raw else _get_platform_default_hermes_home()
+
+
+def _home_override_from_environment(environ: Mapping[str, str]) -> str:
+    """Resolve the preferred new env name, with the old name as a transition fallback."""
+    return environ.get("UMBRA_HUNTER_HOME", "").strip() or environ.get("HERMES_HOME", "").strip()
 
 
 def _account_home() -> Path:
@@ -125,6 +151,15 @@ def _hermes_root_of(native_home: Path, env_path: Path | None) -> Path:
 _ENV_REFERENCE = re.compile(r"%([^%]+)%|\$\{([^}]+)\}|\$([A-Za-z0-9_-]+)")
 
 
+def get_umbra_hunter_root() -> Path:
+    """Return the new home root, resolving an explicit UMBRA_HUNTER_HOME profile to its root."""
+    raw = os.environ.get("UMBRA_HUNTER_HOME", "").strip()
+    return _hermes_root_of(
+        _get_platform_default_hermes_home(),
+        _expand_hermes_home(raw) if raw else None,
+    )
+
+
 def hermes_root_for_environment(environ: Mapping[str, str]) -> Path | None:
     """The Hermes root that a process started with *environ* resolves, or None.
 
@@ -142,7 +177,7 @@ def hermes_root_for_environment(environ: Mapping[str, str]) -> Path | None:
             raise LookupError("no user profile folder")
         return Path(profile)
 
-    raw = names.get("HERMES_HOME", "").strip()
+    raw = _home_override_from_environment(names)
     try:
         native_home = _platform_default_hermes_home(names, user_home)
         if not raw:
@@ -170,7 +205,7 @@ def sudo_invoker_default_home() -> Path | None:
     import pwd
 
     try:
-        return Path(pwd.getpwnam(sudo_user).pw_dir) / ".hermes"
+        return _platform_default_hermes_home(os.environ, lambda: Path(pwd.getpwnam(sudo_user).pw_dir))
     except KeyError:  # SUDO_USER not in passwd (chroot/container)
         return None
 
@@ -207,11 +242,11 @@ def _warn_profile_fallback_once() -> None:
 
 
 def get_hermes_home() -> Path:
-    """Hermes home: context-local override → ``HERMES_HOME`` env var → platform default."""
+    """Resolve context override → UMBRA_HUNTER_HOME → legacy HERMES_HOME → platform default."""
     override = get_hermes_home_override()
     if override:
         return Path(override)  # Bound profile directories are literal; expand at the input boundary.
-    if not os.environ.get("HERMES_HOME", "").strip():
+    if not _home_override_from_environment(os.environ):
         _warn_profile_fallback_once()
     return get_process_hermes_home()
 
@@ -263,7 +298,7 @@ def get_process_hermes_home() -> Path:
     ``HERMES_HOME`` live on purpose: routed-profile DECISIONS compare against
     :func:`get_routing_process_hermes_home` instead (#119242).
     """
-    val = os.environ.get("HERMES_HOME", "").strip()
+    val = _home_override_from_environment(os.environ)
     return _expand_hermes_home(val) if val else _get_platform_default_hermes_home()
 
 
@@ -318,7 +353,7 @@ def get_default_hermes_root(*, home: str | Path | None = None) -> Path:
     """Root of an explicit home, or the process home when none is supplied."""
     global _default_hermes_root_memo
     native_home = _get_platform_default_hermes_home()
-    env_home = str(home).strip() if home is not None else os.environ.get("HERMES_HOME", "").strip()
+    env_home = str(home).strip() if home is not None else _home_override_from_environment(os.environ)
     env_path = _expand_hermes_home(env_home) if env_home else None
     memo_key = (str(native_home), str(env_path) if env_path is not None else "")
     memo = _default_hermes_root_memo
@@ -937,7 +972,8 @@ def socket_safe_tmpdir() -> str:
 # ``hermes_cli.config.reload_env``, ``agent.secret_sources.registry.apply_all`` (reported as
 # ``skipped_protected``) and ``onepassword.apply_onepassword_secrets``; refused by the ``.env``
 # writers (``validate_env_var_name_for_write``) and never mirrored by ``_publish_env_value``.
-LAUNCH_ONLY_ENV_KEYS = frozenset({"HERMES_MANAGED_DIR", "HERMES_HOME", "GATEWAY_STATUS_REPORT_URL",
+LAUNCH_ONLY_ENV_KEYS = frozenset({"HERMES_MANAGED_DIR", "HERMES_HOME", "UMBRA_HUNTER_HOME",
+                                  "GATEWAY_STATUS_REPORT_URL",
                                   "HERMES_INSTALL_STATE_DIR"})
 
 
@@ -1213,7 +1249,7 @@ def apply_scratch_tmp_env(env: MutableMapping[str, str]) -> bool:
         value = env.get(key, "").strip()
         if value and value != ours:
             return False
-    home = env.get("HERMES_HOME", "").strip()
+    home = _home_override_from_environment(env)
     try:
         scratch = str(get_scratch_dir(_expand_hermes_home(home) if home else get_process_hermes_home()))
     except (RuntimeError, OSError):

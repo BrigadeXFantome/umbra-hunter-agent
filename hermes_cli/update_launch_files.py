@@ -80,6 +80,7 @@ def _refresh_systemd_system_unit() -> None:
     if not _owned_by_this_checkout("systemd system unit"):
         return
     launch_home = os.environ.get("HERMES_HOME")
+    launch_umbra_home = os.environ.get("UMBRA_HUNTER_HOME")
     try:
         refresh_systemd_unit_if_needed(system=True)
     finally:
@@ -87,6 +88,10 @@ def _refresh_systemd_system_unit() -> None:
             os.environ.pop("HERMES_HOME", None)
         else:
             os.environ["HERMES_HOME"] = launch_home
+        if launch_umbra_home is None:
+            os.environ.pop("UMBRA_HUNTER_HOME", None)
+        else:
+            os.environ["UMBRA_HUNTER_HOME"] = launch_umbra_home
 
 
 def _refreshers():

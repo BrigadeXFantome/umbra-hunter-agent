@@ -25,6 +25,7 @@ def managed_bin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     bin_dir = home / "bin"
     bin_dir.mkdir(parents=True)
     (bin_dir / "hermes.exe").write_bytes(b"MZ launcher")
+    (bin_dir / "umbra-hunter.exe").write_bytes(b"MZ launcher")
     (bin_dir / "hermes-acp.cmd").write_text("@echo off\r\n", encoding="ascii")
     monkeypatch.setenv("HERMES_HOME", str(home))
     return bin_dir
@@ -33,7 +34,7 @@ def managed_bin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_removes_the_whole_managed_bin_dir(managed_bin: Path):
     removed = uninstall.remove_windows_bin_launchers(windows=True)
 
-    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "hermes.exe"]
+    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "hermes.exe", "umbra-hunter.exe"]
     assert not managed_bin.exists()
 
 
@@ -47,7 +48,7 @@ def test_anchors_on_default_root_not_profile_home(
 
     removed = uninstall.remove_windows_bin_launchers(windows=True)
 
-    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "hermes.exe"]
+    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "hermes.exe", "umbra-hunter.exe"]
     assert not (managed_bin / "hermes.exe").exists()
 
 

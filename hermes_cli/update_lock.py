@@ -99,7 +99,14 @@ def update_marker_path() -> Path:
     try:
         from hermes_constants import get_default_hermes_root
     except ImportError:  # a partial tree (an -I -S completion child of a stubbed checkout)
-        home = Path(os.environ.get("HERMES_HOME") or Path.home() / ".hermes")
+        configured_home = os.environ.get("UMBRA_HUNTER_HOME") or os.environ.get("HERMES_HOME")
+        if configured_home:
+            home = Path(configured_home)
+        elif os.name == "nt":
+            local_app_data = os.environ.get("LOCALAPPDATA", "").strip()
+            home = (Path(local_app_data) if local_app_data else Path.home() / "AppData" / "Local") / "UmbraHunter"
+        else:
+            home = Path.home() / ".umbra-hunter"
         root = home.parent.parent if home.parent.name == "profiles" else home
         return root / MARKER_NAME
     return get_default_hermes_root() / MARKER_NAME

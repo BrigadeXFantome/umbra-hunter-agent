@@ -276,6 +276,7 @@ def _hydrate_profile_secret_sources(home: Path) -> dict[str, str]:
             for _name, _value in load_env_file(op_env).items():
                 local_env.setdefault(_name, _value)
         local_env["HERMES_HOME"] = str(home)
+        local_env["UMBRA_HUNTER_HOME"] = str(home)
         env_before = dict(local_env)
         report = apply_all(cfg, home, environ=local_env)
     except Exception:
@@ -591,6 +592,7 @@ def resolve_home_dotenv(home: Path, *, lookup_env: dict[str, str] | None = None,
             lookup_env = {k: v for k, v in lookup_env.items() if not live_names(k)}
             lookup_env.update((k, v) for k, v in live_env.items() if live_names(k))
             live_env["HERMES_HOME"] = lookup_env["HERMES_HOME"] = str(home)
+            live_env["UMBRA_HUNTER_HOME"] = lookup_env["UMBRA_HUNTER_HOME"] = str(home)
     else:
         with _DOTENV_LOCK:
             lookup_env = _dotenv_lookup_env(None)

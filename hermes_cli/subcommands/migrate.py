@@ -6,6 +6,7 @@ from __future__ import annotations
 def build_migrate_parser(subparsers) -> None:
     """Attach the ``migrate`` subcommand to ``subparsers``."""
     from hermes_cli.migrate import cmd_migrate, cmd_migrate_xai
+    from hermes_cli.subcommands.migrate_home import build_migrate_home_parser
 
     migrate_parser = subparsers.add_parser(
         "migrate", help="Move over from another agent, or migrate retired models and deprecated settings",
@@ -42,6 +43,7 @@ def build_migrate_parser(subparsers) -> None:
     migrate_relay.set_defaults(func=_cmd_migrate_relay)
     _add_agent_import_parsers(migrate_subparsers)
     migrate_parser.set_defaults(func=cmd_migrate)
+    build_migrate_home_parser(subparsers)
 
 
 def _add_agent_import_parsers(migrate_subparsers) -> None:

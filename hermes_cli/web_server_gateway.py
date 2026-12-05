@@ -447,6 +447,7 @@ def _profile_action_environment(
         # Pin the child before import-time startup runs; the explicit -p flag stays authoritative
         # and resolves to the same validated directory.
         action_env["HERMES_HOME"] = str(target_home)
+        action_env["UMBRA_HUNTER_HOME"] = str(target_home)
         apply_subprocess_home_env(action_env)
         if _is_gateway_action(subcommand):  # as host_gateway_child_env does: install can start one too
             from terminal_backends.local import keep_deployment_stamps

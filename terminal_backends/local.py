@@ -278,6 +278,7 @@ def _apply_profile_home(env: dict) -> None:
     try:
         if value := get_hermes_home_override():
             env["HERMES_HOME"] = value
+            env["UMBRA_HUNTER_HOME"] = value
     except Exception:
         pass
     apply_subprocess_home_env(env)
@@ -521,6 +522,7 @@ def _profile_child_env(
     routed = bool(target) and (_is_routed_home(target) if own_profile is None else not own_profile)
     if target:
         env["HERMES_HOME"] = target
+        env["UMBRA_HUNTER_HOME"] = target
         apply_scratch_tmp_env(env)  # TMPDIR follows the served home, like HOME does
         if routed:
             strip_launch_profile_env(env, target, routed=True)

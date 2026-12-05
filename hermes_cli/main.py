@@ -164,10 +164,10 @@ _EARLY_INTERFACE_CACHE: tuple[str, str] | None = None
 
 def _early_interface_config_path() -> str:
     """config.yaml of the home this process is currently pointed at."""
-    home = os.environ.get("HERMES_HOME")
-    if home:
-        return os.path.join(home, "config.yaml")
-    return os.path.join(os.path.expanduser("~"), ".hermes", "config.yaml")
+    from hermes_constants import _get_platform_default_hermes_home
+
+    home = os.environ.get("UMBRA_HUNTER_HOME") or os.environ.get("HERMES_HOME")
+    return os.path.join(home or str(_get_platform_default_hermes_home()), "config.yaml")
 
 
 def _config_default_interface_early() -> str:
@@ -443,7 +443,7 @@ def _apply_profile_override() -> None:
     # points at the hermes root (systemd hardcodes HERMES_HOME=/root/.hermes)
     # we must still read active_profile — the user may have run
     # `hermes profile use` and the gateway should honour it (#22502).
-    hermes_home_env = os.environ.get("HERMES_HOME", "")
+    hermes_home_env = os.environ.get("UMBRA_HUNTER_HOME") or os.environ.get("HERMES_HOME", "")
     if profile_name is None and hermes_home_env and Path(hermes_home_env).parent.name == "profiles":
         return
 
@@ -493,7 +493,7 @@ def _apply_profile_override() -> None:
         # A profile WAS requested: the default would read/write the wrong profile (#152716)
         print(f"Error: profile override failed ({exc})", file=sys.stderr)
         sys.exit(1)
-    os.environ["HERMES_HOME"] = hermes_home
+    os.environ.update(HERMES_HOME=hermes_home, UMBRA_HUNTER_HOME=hermes_home)
     if consume > 0:
         _explicit_cli_profile = profile_name
     # Strip the flag from argv so argparse doesn't choke
@@ -2517,7 +2517,7 @@ _BUILTIN_SUBCOMMANDS = frozenset(
         "dump", "egress", "fallback", "gateway", "hooks", "import", "insights",
         "gui", "desktop", "kanban", "login", "logout", "logs", "lsp", "mcp", "memory", "migrate", "moa",
         "journey", "memory-graph", "learning",
-        "model", "monitoring", "pairing", "pause", "peer", "pets", "plugins", "portal", "profile",
+        "migrate-home", "model", "monitoring", "pairing", "pause", "peer", "pets", "plugins", "portal", "profile",
         "project", "proxy", "prompt-size", "resume", "send", "sessions", "setup",
         "skin", "skills", "slack", "status", "tools", "uninstall", "update",
         "usage", "vault",

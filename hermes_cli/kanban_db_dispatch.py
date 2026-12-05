@@ -2570,7 +2570,7 @@ def _default_spawn(task: Task, workspace: str, *, board: Optional[str] = None) -
     # profile root because `hermes -p` applies its override before
     # hermes_constants is imported.
     if profile_home:
-        env["HERMES_HOME"] = profile_home
+        env["HERMES_HOME"] = env["UMBRA_HUNTER_HOME"] = profile_home
     if task.tenant:
         env["HERMES_TENANT"] = task.tenant
     env["HERMES_KANBAN_TASK"] = task.id

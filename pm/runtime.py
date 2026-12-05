@@ -29,6 +29,7 @@ def runtime_environment() -> dict[str, str]:
 
     env = _base_environment()
     env["HERMES_HOME"] = str(get_hermes_home())
+    env["UMBRA_HUNTER_HOME"] = env["HERMES_HOME"]
     env["HERMES_RUNTIME_DIR"] = native(store_root())
     return env
 

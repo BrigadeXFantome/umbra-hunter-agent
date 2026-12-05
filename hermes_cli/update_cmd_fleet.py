@@ -1278,6 +1278,7 @@ def _repair_unit_without_fatal_exit_park(svc_name: str, scope: str) -> None:
         # The refresh adopts the unit's HERMES_HOME into os.environ (sudo strips it); the rest of the
         # update keeps running for the invoking profile.
         launch_home = os.environ.get("HERMES_HOME")
+        launch_umbra_home = os.environ.get("UMBRA_HUNTER_HOME")
         try:
             refresh_systemd_unit_if_needed(system=True)
         finally:
@@ -1285,6 +1286,10 @@ def _repair_unit_without_fatal_exit_park(svc_name: str, scope: str) -> None:
                 os.environ.pop("HERMES_HOME", None)
             else:
                 os.environ["HERMES_HOME"] = launch_home
+            if launch_umbra_home is None:
+                os.environ.pop("UMBRA_HUNTER_HOME", None)
+            else:
+                os.environ["UMBRA_HUNTER_HOME"] = launch_umbra_home
         return
     print(
         f"  ⚠ {svc_name} lacks RestartPreventExitStatus={GATEWAY_FATAL_CONFIG_EXIT_CODE}: a permanent refusal "

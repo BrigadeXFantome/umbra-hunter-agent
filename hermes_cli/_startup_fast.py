@@ -66,7 +66,7 @@ def project_root_str() -> str:
 
 
 def normalize_hermes_home_env() -> None:
-    """Expand ``~``/``$VAR`` in ``HERMES_HOME`` once, at process entry, and write it back.
+    """Expand ``~``/``$VAR`` in configured home variables once, at process entry.
 
     fish does not expand ``~`` inside ``VAR=~/...`` and every shell passes a quoted value
     through verbatim, so a literal tilde reaches the process. ``Path("~/.hermes")`` is
@@ -76,12 +76,12 @@ def normalize_hermes_home_env() -> None:
     reader the same absolute spelling; ``hermes_constants`` expands as well for non-CLI
     entry points. A relative value that is not tilde/variable-shaped is left alone.
     """
-    raw = os.environ.get("HERMES_HOME", "")
-    if not raw.strip():
-        return
-    expanded = os.path.expanduser(os.path.expandvars(raw.strip()))
-    if expanded != raw:
-        os.environ["HERMES_HOME"] = expanded
+    for key in ("UMBRA_HUNTER_HOME", "HERMES_HOME"):
+        raw = os.environ.get(key, "")
+        if raw.strip():
+            expanded = os.path.expanduser(os.path.expandvars(raw.strip()))
+            if expanded != raw:
+                os.environ[key] = expanded
 
 
 def _realpath_or_self(path: str) -> str:
@@ -137,11 +137,13 @@ def active_profile_may_override_home(hermes_root: str) -> bool:
 
 
 def _default_home() -> str:
-    return os.path.join(os.path.expanduser("~"), ".hermes")
+    from hermes_constants import _get_platform_default_hermes_home
+
+    return str(_get_platform_default_hermes_home())
 
 
 def _resolved_home() -> str:
-    return os.environ.get("HERMES_HOME", "").strip() or _default_home()
+    return os.environ.get("UMBRA_HUNTER_HOME", "").strip() or os.environ.get("HERMES_HOME", "").strip() or _default_home()
 
 
 def container_mode_may_be_active() -> bool:
@@ -153,7 +155,7 @@ def container_mode_may_be_active() -> bool:
     """
     if os.environ.get("HERMES_DEV") == "1" or is_container_startup_environment():
         return False
-    hermes_home = os.environ.get("HERMES_HOME", "").strip()
+    hermes_home = _resolved_home()
     if hermes_home:
         if os.path.exists(os.path.join(hermes_home, ".container-mode")):
             return True

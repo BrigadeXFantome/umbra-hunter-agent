@@ -27,7 +27,8 @@ from hermes_cli.profiles_export_scrub import (
     scrub_export_secrets as _scrub_export_secrets)
 from hermes_cli.profiles_run_elsewhere import own_profile_dir_when_unlistable, without_profiles_run_elsewhere
 from hermes_constants import (
-    LOCAL_RUNTIME_ROOT_DIRS, PROFILE_ID_RE, clear_named_profile_deleted, mark_named_profile_deleted,
+    LOCAL_RUNTIME_ROOT_DIRS, PROFILE_ID_RE, _home_override_from_environment, clear_named_profile_deleted,
+    mark_named_profile_deleted,
     named_profile_delete_incomplete, named_profile_has_identity, named_profile_is_deleted, named_profile_is_live,
 )
 from hermes_cli.config_backend import (
@@ -1515,7 +1516,7 @@ _PYTHON_INTERPRETER_RE = re.compile(r"^python[\d.]*w?(\.exe)?$")
 # Console-script entry points this project ships (pyproject.toml [project.scripts]).
 # argv[1] is matched against exact names, not ``startswith("hermes")``: with a bare
 # interpreter argv[0], argv[1] can be ANY user script ("hermes-notes.py").
-_HERMES_CONSOLE_SCRIPT_NAMES = frozenset({"hermes", "hermes-agent", "hermes-acp"})
+_HERMES_CONSOLE_SCRIPT_NAMES = frozenset({"hermes", "umbra-hunter", "hermes-agent", "hermes-acp"})
 
 
 def _is_hermes_argv(argv: list) -> bool:
@@ -1851,14 +1852,13 @@ def _cleanup_gateway_service(name: str, profile_dir: Path) -> bool:
     """Disable and remove systemd/launchd service for a profile; True when a unit was removed."""
     import platform as _platform
 
-    # The service name follows get_hermes_home(): bind the override (the seam a multiplexed
-    # dashboard/tui-gateway process reads) and mirror the env for identity-file readers, so a
-    # DELETE from a multi-profile dashboard names THIS profile's unit, never the host's bare one.
+    # Bind the profile override and mirror its home to identity readers so a multiplexed dashboard
+    # targets this profile's service, not the host's bare unit.
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
-    old_home = os.environ.get("HERMES_HOME")
+    old_env = {key: os.environ.get(key) for key in ("HERMES_HOME", "UMBRA_HUNTER_HOME")}
     home_token = set_hermes_home_override(str(profile_dir))
     try:
-        os.environ["HERMES_HOME"] = str(profile_dir)
+        os.environ.update(HERMES_HOME=str(profile_dir), UMBRA_HUNTER_HOME=str(profile_dir))
         from hermes_cli.gateway import get_service_name, get_launchd_plist_path, user_systemd_unit_dir
 
         def _run(*cmd: str) -> None:
@@ -1895,9 +1895,11 @@ def _cleanup_gateway_service(name: str, profile_dir: Path) -> bool:
         print(f"⚠ Service cleanup: {e}")
     finally:
         reset_hermes_home_override(home_token)
-        os.environ.pop("HERMES_HOME", None)
-        if old_home is not None:
-            os.environ["HERMES_HOME"] = old_home
+        for key, value in old_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
     return False
 
 
@@ -2326,14 +2328,11 @@ def resolve_profile_env(profile_name: str) -> str:
     """Resolve a profile name to a HERMES_HOME path string. Called early in the CLI entry
     point, before hermes modules are imported, to set HERMES_HOME.
 
-    When HERMES_HOME is already set, the configured spelling IS the launch root (it may be a
-    junction/symlink alias of the platform default). Keep that spelling so profile re-home does not destroy
-    the launcher's lexical provenance -- the subprocess sanitizer needs it to match Hermes-owned PYTHONPATH
-    entries written in the same spelling (#82581 junction follow-up). Physically the paths are identical
-    (junction-transparent); only the spelling is preserved.
+    Preserve the configured spelling, including symlink/junction aliases, as launch-root provenance.
+    The subprocess sanitizer matches Hermes-owned PYTHONPATH entries using that spelling (#82581).
     """
     canon = _canon_valid(profile_name)
-    root = profile_root_for_env_home(os.environ.get("HERMES_HOME", ""), _get_default_hermes_home())
+    root = profile_root_for_env_home(_home_override_from_environment(os.environ), _get_default_hermes_home())
     if canon == "default":
         return str(root)
     profile_dir = root / "profiles" / canon

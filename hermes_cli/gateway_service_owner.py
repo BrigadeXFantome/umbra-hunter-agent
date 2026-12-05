@@ -57,7 +57,7 @@ def service_home_for_unit(unit_path: Path, system: bool) -> Path:
 
     if not system:
         return gw.get_hermes_home()
-    if not os.environ.get("HERMES_HOME", "").strip():
+    if not (os.environ.get("UMBRA_HUNTER_HOME") or os.environ.get("HERMES_HOME", "")).strip():
         pinned = pinned_home(unit_path) if unit_path.exists() else None
         return Path(pinned).expanduser() if pinned else gw.get_hermes_home()
     user = gw._read_systemd_user_from_unit(unit_path)

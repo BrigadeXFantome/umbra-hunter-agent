@@ -141,6 +141,7 @@ def _run_child(request: dict) -> tuple[int, dict]:
            if not key.startswith(("PYTHON", "UV_")) and key != "VIRTUAL_ENV"}
     if home:
         env["HERMES_HOME"] = home
+        env["UMBRA_HUNTER_HOME"] = home
     env.setdefault("HERMES_UPDATE_HANDOFF_PID", str(os.getpid()))
     # Everything the user saw so far came from the OLD updater; say so before the
     # new one (package manager) takes over, so logs show where the switch happened.

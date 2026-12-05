@@ -1178,8 +1178,10 @@ def _sync_hermes_home_from_systemd_unit(system: bool) -> None:
     if not unit_home:
         env_line = _systemctl_show(("Environment",), system=True).get("Environment", "")
         unit_home = _parse_kv_pairs(env_line.split()).get("HERMES_HOME", "").strip()
-    if unit_home and os.environ.get("HERMES_HOME", "").strip() != unit_home:
-        os.environ["HERMES_HOME"] = unit_home
+    if unit_home and any(
+        os.environ.get(name, "").strip() != unit_home for name in ("HERMES_HOME", "UMBRA_HUNTER_HOME")
+    ):
+        os.environ.update(HERMES_HOME=unit_home, UMBRA_HUNTER_HOME=unit_home)
 
 
 def _read_systemd_unit_properties(
@@ -2933,16 +2935,13 @@ def _ld_library_path_line(system: bool, target_home_dir: str | None = None) -> s
 def _hermes_home_for_target_user(target_home_dir: str) -> str:
     """Remap the current HERMES_HOME (root's, under sudo) to the target user's equivalent:
     ``/root/.hermes[/profiles/x]`` → ``/home/alice/.hermes[/profiles/x]``; custom paths kept as-is."""
-    current_hermes_raw = os.environ.get("HERMES_HOME", "").strip()
-    current_hermes = Path(current_hermes_raw).expanduser() if current_hermes_raw else get_hermes_home()
-    # Keep paths lexical: resolving a non-existent path can bake a different HERMES_HOME into the unit.
-    current_default = Path.home() / ".hermes"
-    target_default = Path(target_home_dir) / ".hermes"
-    try:
-        # Default ~/.hermes or a profile/subdir of it → preserve the relative structure under the target.
-        return str(target_default / current_hermes.relative_to(current_default))
-    except ValueError:
-        return str(current_hermes)  # Completely custom path (not under ~/.hermes) — keep as-is
+    current_home = os.environ.get("UMBRA_HUNTER_HOME", "").strip() or os.environ.get("HERMES_HOME", "").strip()
+    current = Path(current_home).expanduser() if current_home else get_hermes_home()
+    for dirname in (".umbra-hunter", ".hermes"):
+        root = Path.home() / dirname
+        if current.is_relative_to(root):
+            return str(Path(target_home_dir) / dirname / current.relative_to(root))
+    return str(current)
 
 
 def _build_service_path_dirs(project_root: Path | None = None) -> list[str]:

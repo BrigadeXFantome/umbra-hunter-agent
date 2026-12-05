@@ -5,7 +5,7 @@ Hermetic-test invariants enforced here (see AGENTS.md for rationale):
 1. **No credential env vars.** All provider/credential-shaped env vars
    (ending in _API_KEY, _TOKEN, _SECRET, _PASSWORD, _CREDENTIALS, etc.)
    are unset before every test. Local developer keys cannot leak in.
-2. **Isolated Hermes homes.** HERMES_HOME and the platform-default root
+2. **Isolated Hermes homes.** UMBRA_HUNTER_HOME, HERMES_HOME, and the platform-default root
    resolve inside a per-test tempdir. Profile/root resolution can inspect
    both without probing production state. HOME and Path.home() stay intact
    for subprocesses and non-Hermes paths. Explicit test overrides still win.
@@ -77,7 +77,8 @@ _version_info._cached_version_info = _SEEDED_VERSION_INFO
 # otherwise the deny-list would point at the throwaway tempdir and the guard
 # would silently stop protecting the operator's actual ~/.hermes (#69385).
 _PRE_SANDBOX_KANBAN_OVERRIDE = os.environ.get("HERMES_KANBAN_HOME", "").strip()
-_PRE_SANDBOX_HERMES_HOME = os.environ.get("HERMES_HOME", "")
+_PRE_SANDBOX_UMBRA_HOME = os.environ.get("UMBRA_HUNTER_HOME", "")
+_PRE_SANDBOX_HERMES_HOME = _PRE_SANDBOX_UMBRA_HOME or os.environ.get("HERMES_HOME", "")
 
 # Capture before any test fixture can override Path.home()/LOCALAPPDATA.
 from hermes_constants import _get_platform_default_hermes_home
@@ -108,7 +109,7 @@ def _hermes_home_points_at_production(value: str) -> bool:
         from persistence.sqlite._state.guard import _real_platform_state_root
 
         resolved = Path(value).expanduser().resolve()
-        real_root = _real_platform_state_root() or (Path.home() / ".hermes").resolve()
+        real_root = _real_platform_state_root() or (Path.home() / ".umbra-hunter").resolve()
     except Exception:
         return True
     if resolved == real_root:
@@ -148,7 +149,7 @@ if _HERMES_EXPORTED_TMP:
 
 from persistence.sqlite._state.guard import _real_platform_state_root
 
-_real_test_root = _real_platform_state_root() or (Path.home() / ".hermes").resolve()
+_real_test_root = _real_platform_state_root() or (Path.home() / ".umbra-hunter").resolve()
 _guarded_tmp_roots = [_real_test_root]
 _custom_test_home = os.environ.get("HERMES_HOME")
 if _custom_test_home:
@@ -162,9 +163,18 @@ for _key in SCRATCH_TMP_ENV_VARS:
 tempfile.tempdir = None  # re-resolve after stripping guarded temp directories
 os.environ.setdefault("TMPDIR", tempfile.gettempdir())
 
-if _hermes_home_points_at_production(os.environ.get("HERMES_HOME", "")):
+_existing_test_sandbox = os.environ.get("HERMES_TEST_SANDBOX_HOME", "")
+_already_sandboxed = bool(
+    _existing_test_sandbox
+    and Path(_existing_test_sandbox).expanduser().resolve()
+    == Path(_PRE_SANDBOX_HERMES_HOME).expanduser().resolve()
+)
+if not _already_sandboxed and (
+    bool(_PRE_SANDBOX_UMBRA_HOME) or _hermes_home_points_at_production(_PRE_SANDBOX_HERMES_HOME)
+):
     _SESSION_HERMES_HOME = tempfile.mkdtemp(prefix="hermes-test-home-")
     os.environ["HERMES_HOME"] = _SESSION_HERMES_HOME
+    os.environ.pop("UMBRA_HUNTER_HOME", None)
     # Marker for re-imported conftest module bodies (xdist workers exec this
     # file more than once): the second import sees the already-redirected
     # sandbox in the env and must not register it as a guarded "real" root.
@@ -338,6 +348,7 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     # 2. Blank behavioral HERMES_* vars that could change test semantics.
     for name in _HERMES_BEHAVIORAL_VARS:
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.delenv("UMBRA_HUNTER_HOME", raising=False)
 
     # Honcho's fallback host/config resolution legitimately reads the user's
     # global ~/.honcho/config.json. Keep HOME stable (subprocess tests depend

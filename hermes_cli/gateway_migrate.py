@@ -220,11 +220,14 @@ def _home_env(home: Path) -> Iterator[None]:
     )
     import hermes_constants
     previous = os.environ.get("HERMES_HOME")
+    previous_umbra = os.environ.get("UMBRA_HUNTER_HOME")
     pinned_here = not process_hermes_home_is_pinned()
     if pinned_here:
         pin_process_hermes_home(get_routing_process_hermes_home())
     token = set_hermes_home_override(str(home))
     os.environ["HERMES_HOME"] = str(home)
+    if previous_umbra is not None:
+        os.environ["UMBRA_HUNTER_HOME"] = str(home)
     hermes_constants._default_hermes_root_memo = None
     try:
         yield
@@ -236,6 +239,10 @@ def _home_env(home: Path) -> Iterator[None]:
             os.environ.pop("HERMES_HOME", None)
         else:
             os.environ["HERMES_HOME"] = previous
+        if previous_umbra is None:
+            os.environ.pop("UMBRA_HUNTER_HOME", None)
+        else:
+            os.environ["UMBRA_HUNTER_HOME"] = previous_umbra
         hermes_constants._default_hermes_root_memo = None
 
 

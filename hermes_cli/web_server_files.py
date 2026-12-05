@@ -374,7 +374,7 @@ def _path_text(raw_path: str | None) -> str:
 
 
 def _default_hermes_root_is_opt_data() -> bool:
-    raw = os.environ.get("HERMES_HOME", "").strip()
+    raw = os.environ.get("UMBRA_HUNTER_HOME", "").strip() or os.environ.get("HERMES_HOME", "").strip()
     if not raw:
         return False
     try:

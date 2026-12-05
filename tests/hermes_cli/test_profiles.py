@@ -822,7 +822,7 @@ class TestDeleteProfile:
         assert pids == []
 
     def test_backend_scan_matches_all_known_console_script_shims(self, profile_env, monkeypatch):
-        """The other two real console-script entry points (hermes-agent,
+        """The other real console-script entry points (umbra-hunter, hermes-agent,
         hermes-acp -- see pyproject.toml [project.scripts]) must also be
         recognized via the shebang-exec path, not just the primary "hermes"
         shim.
@@ -850,6 +850,8 @@ class TestDeleteProfile:
                             "--profile", "coder", "serve"]),
             FakeProc(402, ["/usr/bin/python3", "/Users/x/.local/bin/hermes-acp",
                             "--profile", "coder", "serve"]),
+            FakeProc(403, ["/usr/bin/python3", "/Users/x/.local/bin/umbra-hunter",
+                            "--profile", "coder", "serve"]),
         ]
 
         fake_psutil = types.SimpleNamespace(
@@ -862,7 +864,7 @@ class TestDeleteProfile:
         monkeypatch.setitem(sys.modules, "psutil", fake_psutil)
 
         pids = profiles._profile_bound_backend_pids("coder", profile_dir)
-        assert set(pids) == {401, 402}
+        assert set(pids) == {401, 402, 403}
 
 
 # ===================================================================

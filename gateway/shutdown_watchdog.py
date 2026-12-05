@@ -294,7 +294,11 @@ def _mark_exited_quietly(exit_code: int, reason: str, *, host_memory_pressure: O
 
 def _process_hermes_home() -> Path:
     """HERMES_HOME for process-level identity files (ignore profile overrides)."""
-    return get_process_hermes_home() if os.environ.get("HERMES_HOME", "").strip() else get_hermes_home()
+    return (
+        get_process_hermes_home()
+        if (os.environ.get("UMBRA_HUNTER_HOME") or os.environ.get("HERMES_HOME", "")).strip()
+        else get_hermes_home()
+    )
 
 
 def _home(home: Optional[Path]) -> Path:

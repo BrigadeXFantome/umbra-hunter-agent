@@ -42,6 +42,7 @@ def stale_system_unit_home(svc_name: str, scope: str) -> str | None:
     if scope != "system":
         return None
     launch_home = os.environ.get("HERMES_HOME")
+    launch_umbra_home = os.environ.get("UMBRA_HUNTER_HOME")
     try:
         return _stale_own_system_unit_home(svc_name)
     except Exception:  # advisory: one unreadable unit must not abort the rest of the fleet restart
@@ -53,6 +54,10 @@ def stale_system_unit_home(svc_name: str, scope: str) -> str | None:
             os.environ.pop("HERMES_HOME", None)
         else:
             os.environ["HERMES_HOME"] = launch_home
+        if launch_umbra_home is None:
+            os.environ.pop("UMBRA_HUNTER_HOME", None)
+        else:
+            os.environ["UMBRA_HUNTER_HOME"] = launch_umbra_home
 
 
 def _stale_own_system_unit_home(svc_name: str) -> str | None:
@@ -70,13 +75,16 @@ def _stale_own_system_unit_home(svc_name: str) -> str | None:
     if not installed or systemd_unit_is_current(system=True):
         return None
     # systemd_unit_is_current adopted the unit's HERMES_HOME, if it pins one.
-    unit_home = os.environ.get("HERMES_HOME", "")
+    unit_home = os.environ.get("UMBRA_HUNTER_HOME", "") or os.environ.get("HERMES_HOME", "")
     return unit_home if installed != _expected_exec_start(unit_path) else None
 
 
 def warn_stale_system_unit_left_running(svc_name: str, unit_home: str) -> None:
     # sudo normally drops HERMES_HOME, and the home names the unit (hashed service names): pin it.
-    home_arg = f"env HERMES_HOME={shlex.quote(unit_home)} " if unit_home else ""
+    home_arg = (
+        f"env UMBRA_HUNTER_HOME={shlex.quote(unit_home)} HERMES_HOME={shlex.quote(unit_home)} "
+        if unit_home else ""
+    )
     print(
         f"  ⚠ {svc_name} launches a different command than this Hermes install generates, and this\n"
         f"    non-root update cannot rewrite /etc/systemd/system. Restarting it could boot the previous\n"

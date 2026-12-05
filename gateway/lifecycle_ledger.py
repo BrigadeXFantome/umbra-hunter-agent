@@ -30,7 +30,11 @@ def _process_hermes_home() -> Path:
     from hermes_constants import get_hermes_home, get_process_hermes_home
 
     # get_process_hermes_home expands ``~``/``$VAR`` (python -m gateway.run skips the CLI normalizer).
-    return get_process_hermes_home() if os.environ.get("HERMES_HOME", "").strip() else get_hermes_home()
+    return (
+        get_process_hermes_home()
+        if (os.environ.get("UMBRA_HUNTER_HOME") or os.environ.get("HERMES_HOME", "")).strip()
+        else get_hermes_home()
+    )
 
 
 def _home_path(home: Optional[Path], *relative: str) -> Path:

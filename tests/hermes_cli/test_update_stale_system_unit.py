@@ -54,7 +54,9 @@ def test_stale_exec_start_is_left_running_and_reported(tmp_path, monkeypatch, ca
         tmp_path, monkeypatch, lambda line: LEGACY_EXEC if line.startswith("ExecStart=") else line)
 
     assert (out.restarted_services, out.failed_or_stale_units, mutating, drained) == ([], [svc], [], [])
-    assert f"sudo env HERMES_HOME={tmp_path / 'hermes-home'} hermes gateway restart --system" in capsys.readouterr().out
+    expected_env = (f"UMBRA_HUNTER_HOME={tmp_path / 'hermes-home'} "
+                    f"HERMES_HOME={tmp_path / 'hermes-home'}")
+    assert f"sudo env {expected_env} hermes gateway restart --system" in capsys.readouterr().out
     assert out.left_running_units == {svc}
 
 

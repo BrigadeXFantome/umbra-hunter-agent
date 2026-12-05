@@ -203,6 +203,10 @@ def test_normalize_hermes_home_env_rewrites_tilde_and_leaves_absolute_alone(tmp_
     _startup_fast.normalize_hermes_home_env()
     assert "HERMES_HOME" not in os.environ
 
+    monkeypatch.setenv("UMBRA_HUNTER_HOME", "~/.umbra-hunter")
+    _startup_fast.normalize_hermes_home_env()
+    assert os.environ["UMBRA_HUNTER_HOME"] == str(tmp_path / ".umbra-hunter")
+
 
 @pytest.mark.platforms("linux")
 @pytest.mark.parametrize("remove_cwd", [False, True], ids=["live", "deleted"])

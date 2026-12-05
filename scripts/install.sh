@@ -27,7 +27,7 @@ INSTALL_COMMIT=""
 # official repository's main line) or main (every commit). An explicit choice is persisted.
 CHANNEL="${HERMES_INSTALL_CHANNEL:-}"
 INSTALL_DIR="${HERMES_INSTALL_DIR:-}"
-HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+HERMES_HOME="${UMBRA_HUNTER_HOME:-${HERMES_HOME:-$HOME/.umbra-hunter}}"
 STAGE=""
 WANT_MANIFEST=false
 JSON=false
@@ -96,6 +96,7 @@ esac
 
 INSTALL_DIR="${INSTALL_DIR:-$HERMES_HOME/hermes-agent}"
 export HERMES_HOME
+export UMBRA_HUNTER_HOME="$HERMES_HOME"
 
 INSTALL_LOG="$HERMES_HOME/logs/install.log"
 

@@ -397,9 +397,10 @@ def _build_hermes_tools_mcp_entry() -> dict:
     # profile. The pytest-tempdir guard below catches the issue #26250 Bug C scenario: a sibling test's
     # monkeypatch.setenv("HERMES_HOME", tmp_path) would otherwise leak a transient pytest tempdir into the
     # user's real ~/.codex/config.toml and silently brick codex once the tempdir is GC'd.
-    hermes_home = os.environ.get("HERMES_HOME") or ""
+    hermes_home = os.environ.get("UMBRA_HUNTER_HOME") or os.environ.get("HERMES_HOME") or ""
     if hermes_home and not _looks_like_test_tempdir(hermes_home):
         env["HERMES_HOME"] = hermes_home
+        env["UMBRA_HUNTER_HOME"] = hermes_home
     if os.environ.get("PYTHONPATH"):
         env["PYTHONPATH"] = os.environ["PYTHONPATH"]
     # Quiet mode + redaction defaults so the MCP wire stays clean.

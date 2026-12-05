@@ -19,6 +19,11 @@ def test_test_dependencies_are_group_only_in_manifest_and_lock():
     assert "dev" not in hermes.get("optional-dependencies", {})
 
 
+def test_umbra_hunter_cli_entrypoint_is_declared():
+    project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["scripts"]["umbra-hunter"] == "hermes_cli.main:main"
+
+
 def test_core_and_optional_speech_dependencies():
     project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     core = {Requirement(dep).name for dep in project["dependencies"]}

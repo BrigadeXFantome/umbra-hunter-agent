@@ -53,12 +53,18 @@ def runtime_command(repo_root: Path, args=(), *, module: str = "hermes_cli.main"
     # checkout, so it is pinned only after ``hermes_bootstrap``'s launch-time repair (see
     # ``_launcher_script``), here again for a bootstrap that predates that hook.
     if home is not None:
-        pin, settle = (f"os.environ['HERMES_HOME'] = os.environ.get('HERMES_HOME') or "
-                       f"{_inline_string_literal(str(home))}; "), ""
+        selected_home = (
+            "os.environ.get('UMBRA_HUNTER_HOME') or os.environ.get('HERMES_HOME') or "
+            f"{_inline_string_literal(str(home))}"
+        )
+        pin, settle = f"selected_home = {selected_home}; os.environ['UMBRA_HUNTER_HOME'] = selected_home; os.environ['HERMES_HOME'] = selected_home; ", ""
     else:
         pin = f"sys.{PIN_DEFAULT_HOME_FLAG} = True; "
-        settle = ("os.environ.get('HERMES_HOME') or os.environ.__setitem__('HERMES_HOME', "
-                  "str(__import__('hermes_constants').get_default_hermes_root())); ")
+        settle = (
+            "selected_home = (os.environ.get('UMBRA_HUNTER_HOME') or os.environ.get('HERMES_HOME') "
+            "or str(__import__('hermes_constants').get_default_hermes_root())); "
+            "os.environ['UMBRA_HUNTER_HOME'] = selected_home; os.environ['HERMES_HOME'] = selected_home; "
+        )
     bootstrap = (
         "import os, sys, runpy; "
         "os.environ.pop('PYTHONHOME', None); os.environ.pop('PYTHONPATH', None); "
@@ -125,12 +131,13 @@ def publishes_service_launcher(repo_root: Path) -> bool:
 
 #: Launcher command names — keep in lockstep with scripts/install.ps1
 #: Publish-UserCommand and hermes_cli/_install_repair.py.
-WINDOWS_BIN_LAUNCHERS = ("hermes", "hermes-acp")
+WINDOWS_BIN_LAUNCHERS = ("hermes", "umbra-hunter", "hermes-acp")
 
 #: command name -> (entry module, callable) — mirrors pyproject.toml
 #: [project.scripts].
 ENTRY_POINTS = {
     "hermes": ("hermes_cli.main", "main"),
+    "umbra-hunter": ("hermes_cli.main", "main"),
     "hermes-acp": ("acp_adapter.entry", "main"),
 }
 
@@ -515,7 +522,9 @@ def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> s
         f"    if _early_recovery is not None and _early_recovery.restore_interrupted_pull(Path({root!r})):\n"
         "        _early_recovery.relaunch_after_restore()\n"
         "    from hermes_constants import get_default_hermes_root\n"
-        "    os.environ['HERMES_HOME'] = os.environ.get('HERMES_HOME') or str(get_default_hermes_root())\n"
+        "    selected_home = os.environ.get('UMBRA_HUNTER_HOME') or os.environ.get('HERMES_HOME') or str(get_default_hermes_root())\n"
+        "    os.environ['UMBRA_HUNTER_HOME'] = selected_home\n"
+        "    os.environ['HERMES_HOME'] = selected_home\n"
         "    from hermes_cli._launchers import print_runtime_command\n"
         f"    print_runtime_command(Path({root!r}), sys.argv[2:])\n"
         "    sys.exit(0)\n"
@@ -525,9 +534,14 @@ def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> s
         "except Exception:\n"
         "    _hermes_closure_repair()\n"
         "    raise\n"
-        "if not os.environ.get('HERMES_HOME'):\n"
+        "if not os.environ.get('UMBRA_HUNTER_HOME') and not os.environ.get('HERMES_HOME'):\n"
         "    from hermes_constants import get_default_hermes_root\n"
         "    os.environ['HERMES_HOME'] = str(get_default_hermes_root())\n"
+        "    os.environ['UMBRA_HUNTER_HOME'] = os.environ['HERMES_HOME']\n"
+        "elif os.environ.get('UMBRA_HUNTER_HOME'):\n"
+        "    os.environ['HERMES_HOME'] = os.environ['UMBRA_HUNTER_HOME']\n"
+        "else:\n"
+        "    os.environ['UMBRA_HUNTER_HOME'] = os.environ['HERMES_HOME']\n"
         "if sys.argv[1:2] == ['--run-module']:\n"
         "    import runpy\n"
         "    if len(sys.argv) < 3: sys.exit('hermes: --run-module needs a module')\n"
@@ -572,7 +586,7 @@ def _owns_launcher(target: Path, root: Path) -> bool:
     paths = {str(root / p) for p in (
         "hermes", "run_agent.py", "venv/bin/python", "venv/bin/python3",
         "venv/bin/hermes",
-        ".hermes/bin/hermes", ".hermes/bin/hermes-acp",
+        ".hermes/bin/hermes", ".hermes/bin/umbra-hunter", ".hermes/bin/hermes-acp",
     )}
     # Current store launchers pass this Python bootstrap as one shell argument.
     bootstrap = f"sys.path.insert(0, {str(root)!r})"
@@ -1139,7 +1153,7 @@ def _is_bundled_payload(root: Path) -> bool:
 
 
 def _symlink_sealed_launchers(payload_bin) -> dict:
-    """Link ~/.local/bin/{hermes,hermes-agent,hermes-acp} at a sealed
+    """Link ~/.local/bin/{hermes,umbra-hunter,hermes-agent,hermes-acp} at a sealed
     bundle's own prebuilt shims (macOS only).
 
     Symlinks, not copies: the shims are signed as part of the app bundle,
@@ -1157,7 +1171,7 @@ def _symlink_sealed_launchers(payload_bin) -> dict:
     written: list[str] = []
     try:
         link_dir.mkdir(parents=True, exist_ok=True)
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
+        for name in ("hermes", "umbra-hunter", "hermes-agent", "hermes-acp"):
             source = payload_bin / name
             if not source.is_file():
                 continue

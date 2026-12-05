@@ -963,6 +963,7 @@ def _build_safe_env(user_env: Optional[dict]) -> dict:
             env[key] = os.environ[key]
     from hermes_constants import get_hermes_home
     env["HERMES_HOME"] = str(get_hermes_home())
+    env["UMBRA_HUNTER_HOME"] = env["HERMES_HOME"]
     if user_env:
         # An entry rendered from one whole ``${VAR}`` that is unset (or empty) counts as absent, so
         # a plugin can forward an optional var without the child seeing the literal placeholder.

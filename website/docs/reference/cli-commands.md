@@ -18,7 +18,10 @@ For in-chat slash commands, see [Slash Commands Reference](./slash-commands.md).
 
 ```bash
 hermes [global-options] <command> [subcommand/options]
+umbra-hunter [global-options] <command> [subcommand/options]
 ```
+
+`umbra-hunter` is an additional entrypoint for the same CLI.
 
 ### Global options
 
@@ -80,6 +83,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `hermes prompt-size` | Show a byte breakdown of the system prompt + tool schemas (skills index, memory, profile). Runs offline. |
 | `hermes debug` | Debug tools — upload logs and system info for support. |
 | `hermes backup` | Back up Hermes home directory to a zip file. |
+| `hermes migrate-home` / `umbra-hunter migrate-home` | Explicitly copy the legacy Hermes home to the Umbra Hunter home. `--dry-run` previews the source, destination, and size; migration retains a verified backup and never removes or overwrites the original. |
 | `hermes checkpoints` | Inspect / prune / clear `~/.hermes/checkpoints/` (the shadow store used by `/rollback`). Run with no args for a status overview. |
 | `hermes import` | Restore a Hermes backup from a zip file. |
 | `hermes logs` | View, tail, and filter agent/gateway/error log files. |

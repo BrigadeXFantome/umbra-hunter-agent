@@ -28,11 +28,12 @@ class TestGetDefaultHermesRoot:
 
     @pytest.mark.platforms("linux")
     def test_no_hermes_home_returns_native(self, tmp_path, monkeypatch):
-        """When HERMES_HOME is not set, returns ~/.hermes."""
+        """When neither home override is set, returns ~/.umbra-hunter."""
         monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("UMBRA_HUNTER_HOME", raising=False)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
-        assert get_default_hermes_root() == tmp_path / ".hermes"
+        assert get_default_hermes_root() == tmp_path / ".umbra-hunter"
 
 
 
@@ -61,13 +62,14 @@ class TestGetDefaultHermesRoot:
 
     @pytest.mark.platforms("windows")
     def test_no_hermes_home_returns_localappdata_root_on_windows(self, tmp_path, monkeypatch):
-        """Native Windows falls back to %LOCALAPPDATA%\\hermes, not ~/.hermes."""
+        """Native Windows falls back to %LOCALAPPDATA%\\UmbraHunter."""
         local_appdata = tmp_path / "LocalAppData"
         monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("UMBRA_HUNTER_HOME", raising=False)
         monkeypatch.setenv("LOCALAPPDATA", str(local_appdata))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "Home")
 
-        assert get_default_hermes_root() == local_appdata / "hermes"
+        assert get_default_hermes_root() == local_appdata / "UmbraHunter"
 
     @pytest.mark.platforms("windows")
     def test_root_for_another_environment_ignores_this_process(self, tmp_path, monkeypatch):
@@ -78,16 +80,20 @@ class TestGetDefaultHermesRoot:
         user = tmp_path / "user"
         custom = tmp_path / "data"
         cases = [
-            ({"LOCALAPPDATA": str(local)}, local / "hermes"),
+            ({"LOCALAPPDATA": str(local)}, local / "UmbraHunter"),
+            ({"LOCALAPPDATA": str(local), "UMBRA_HUNTER_HOME": str(custom / "profiles" / "work")},
+             custom),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": str(local / "hermes" / "profiles" / "work")},
              local / "hermes"),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": str(custom / "profiles" / "work")}, custom),
-            ({"LOCALAPPDATA": str(local), "HERMES_DATA_DIR_SUFFIX": "-magic"}, local / "hermes-magic"),
+            ({"LOCALAPPDATA": str(local), "HERMES_DATA_DIR_SUFFIX": "-magic"}, local / "UmbraHunter-magic"),
             ({"localappdata": str(local), "HERMES_HOME": "%LocalAppData%\\data"}, local / "data"),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "$LOCALAPPDATA\\data"}, local / "data"),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "${LOCALAPPDATA}\\data"}, local / "data"),
             ({"LOCALAPPDATA": str(local), "USERPROFILE": str(user), "HERMES_HOME": "~\\data"}, user / "data"),
-            ({"USERPROFILE": str(user)}, user / "AppData" / "Local" / "hermes"),
+            ({"USERPROFILE": str(user)}, user / "AppData" / "Local" / "UmbraHunter"),
+            ({"LOCALAPPDATA": str(local), "UMBRA_HUNTER_HOME": str(custom),
+              "HERMES_HOME": str(local / "hermes")}, custom),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "relative\\data"}, None),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "%UNDEFINED%\\data"}, None),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "~\\data"}, None),
@@ -108,6 +114,7 @@ class TestGetHermesHome:
         """Regression for #90065: the latch must engage on the first check even when there is
         nothing to warn about, otherwise every get_hermes_home() call re-stats active_profile."""
         monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("UMBRA_HUNTER_HOME", raising=False)
         monkeypatch.setattr(hermes_constants, "_profile_fallback_warned", False)
         monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: tmp_path)
 
@@ -116,14 +123,15 @@ class TestGetHermesHome:
 
     @pytest.mark.platforms("windows")
     def test_windows_fallback_uses_localappdata(self, tmp_path, monkeypatch):
-        """When HERMES_HOME is unset on Windows, use %LOCALAPPDATA%\\hermes."""
+        """When neither override is set on Windows, use %LOCALAPPDATA%\\UmbraHunter."""
         local_appdata = tmp_path / "LocalAppData"
         monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("UMBRA_HUNTER_HOME", raising=False)
         monkeypatch.setenv("LOCALAPPDATA", str(local_appdata))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "Home")
         monkeypatch.setattr(hermes_constants, "_profile_fallback_warned", False)
 
-        assert get_hermes_home() == local_appdata / "hermes"
+        assert get_hermes_home() == local_appdata / "UmbraHunter"
 
 
 class TestGetProcessHermesHome:
@@ -138,6 +146,18 @@ class TestGetProcessHermesHome:
         home = tmp_path / "launch-home"
         monkeypatch.setenv("HERMES_HOME", str(home))
         assert get_process_hermes_home() == home
+
+    def test_new_env_takes_precedence_over_legacy_home(self, tmp_path, monkeypatch):
+        new_home = tmp_path / "new-home"
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "legacy-home"))
+        monkeypatch.setenv("UMBRA_HUNTER_HOME", str(new_home))
+        assert get_process_hermes_home() == new_home
+
+    def test_legacy_home_remains_a_fallback(self, tmp_path, monkeypatch):
+        legacy_home = tmp_path / "legacy-home"
+        monkeypatch.delenv("UMBRA_HUNTER_HOME", raising=False)
+        monkeypatch.setenv("HERMES_HOME", str(legacy_home))
+        assert get_process_hermes_home() == legacy_home
 
     def test_process_and_context_homes_expand_environment_and_user_syntax(
         self, tmp_path, monkeypatch
