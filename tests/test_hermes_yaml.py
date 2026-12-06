@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-import hermes_yaml as yaml
+import umbra_hunter_yaml as yaml
 from utils import fast_safe_load
 
 

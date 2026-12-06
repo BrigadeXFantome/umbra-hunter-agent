@@ -66,9 +66,9 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
     run([uv, "python", "install", "--no-bin", "--no-registry", minor])
     source = tmp_path / "fixture source"
     source.mkdir()
-    for name in ("pm", "hermes_cli", "hermes_platform", "hermes_agent", "utils"):
+    for name in ("pm", "umbra_hunter", "umbra_hunter_platform", "hermes_agent", "utils"):
         shutil.copytree(ROOT / name, source / name, ignore=shutil.ignore_patterns("__pycache__"))
-    for name in ("hermes_constants.py", "hermes_dir_acl.py", "hermes_yaml.py", "hermes_bootstrap.py",
+    for name in ("umbra_hunter_constants.py", "umbra_hunter_dir_acl.py", "umbra_hunter_yaml.py", "umbra_hunter_bootstrap.py",
                  "setup-hermes.sh"):
         shutil.copy2(ROOT / name, source / name)
     # The CLI's user-facing text resolves through the i18n kernel (agent.i18n + the English catalog),
@@ -96,7 +96,7 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
     run([uv, "lock", "--python", str(python)], cwd=source)
     # Only the application is a fixture; the shell, PM, bootstrap and writer run unchanged.
     # Completion still imports the CLI's checkout root during post-install maintenance.
-    (source / "hermes_cli/main.py").write_text(
+    (source / "umbra_hunter/main.py").write_text(
         "import installer_probe, json, sys\n"
         "from pathlib import Path\n"
         "PROJECT_ROOT = Path(__file__).resolve().parents[1]\n"

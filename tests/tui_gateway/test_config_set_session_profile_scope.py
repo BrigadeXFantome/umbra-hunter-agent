@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-import hermes_yaml as yaml
+import umbra_hunter_yaml as yaml
 
 from tui_gateway import server
 

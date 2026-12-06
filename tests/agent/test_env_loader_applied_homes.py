@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import env_loader
-from hermes_constants import hermes_home_key
+from umbra_hunter import env_loader
+from umbra_hunter_constants import hermes_home_key
 
 
 @pytest.fixture(autouse=True)

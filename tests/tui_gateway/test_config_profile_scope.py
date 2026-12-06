@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import hermes_yaml as yaml
+import umbra_hunter_yaml as yaml
 
 from tui_gateway import server
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from umbra_hunter_constants import reset_hermes_home_override, set_hermes_home_override
 
 
 LAUNCH_CWD = "/workspace/default"

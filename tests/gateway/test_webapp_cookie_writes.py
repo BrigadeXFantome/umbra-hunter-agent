@@ -51,11 +51,11 @@ async def _native_app_token(client: httpx.AsyncClient) -> str:
 
 
 def test_a_wildcard_webapp_takes_cookie_writes_only_from_its_own_page(tmp_path, monkeypatch):
-    from hermes_cli import web_server
-    from hermes_cli.config import read_raw_config
-    from hermes_cli.dashboard_auth import clear_providers, register_provider
-    from hermes_constants import get_hermes_home
-    from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
+    from umbra_hunter import web_server
+    from umbra_hunter.config import read_raw_config
+    from umbra_hunter.dashboard_auth import clear_providers, register_provider
+    from umbra_hunter_constants import get_hermes_home
+    from tests.umbra_hunter.conftest_dashboard_auth import StubAuthProvider
 
     for key in ("bound_host", "bound_port", "auth_required", "trusted_public_hosts"):
         monkeypatch.setattr(web_server.app.state, key, getattr(web_server.app.state, key, None), raising=False)

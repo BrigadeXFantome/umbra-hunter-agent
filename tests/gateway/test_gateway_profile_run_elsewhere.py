@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import profiles_run_elsewhere as pre
+from umbra_hunter import profiles_run_elsewhere as pre
 
 
 @pytest.fixture

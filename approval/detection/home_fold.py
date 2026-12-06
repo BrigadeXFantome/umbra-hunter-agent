@@ -10,7 +10,7 @@ import functools
 import os
 import re
 
-from hermes_platform.host import facts
+from umbra_hunter_platform.host import facts
 
 
 # Shell metacharacters, quotes, and whitespace that terminate a path token.
@@ -167,7 +167,7 @@ def _rewrite_resolved_hermes_home(command: str) -> str:
     match Docker/gateway deployments and the platform default in every spelling a shell uses for it
     (native, Git Bash ``/c/…``, ``~/AppData/Local/hermes``, ``$LOCALAPPDATA/hermes``)."""
     try:
-        from hermes_constants import get_hermes_home
+        from umbra_hunter_constants import get_hermes_home
         home = get_hermes_home().expanduser()
         paths = _home_spellings([str(home), str(home.resolve(strict=False))], command)
     except Exception:

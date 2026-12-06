@@ -12,7 +12,7 @@ import threading
 
 import pytest
 
-from hermes_cli.runtime_provider import (
+from umbra_hunter.runtime_provider import (
     _maybe_apply_codex_app_server_runtime,
 )
 

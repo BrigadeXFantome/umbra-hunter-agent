@@ -18,8 +18,8 @@ def home(tmp_path, monkeypatch):
     (tmp_path / "fakehome").mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
     monkeypatch.setenv("HERMES_HOME", str(root))
-    import hermes_constants
-    hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
+    import umbra_hunter_constants
+    umbra_hunter_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
     return root
 
 

@@ -60,9 +60,9 @@ class TestModuleNotFound:
         assert "requests" in hint
 
     def test_dotted_module(self):
-        out = "ImportError: No module named 'hermes_cli.main'"
-        hint = annotate_failure("python3 -m hermes_cli.main", 1, out)
-        assert "hermes_cli" in hint
+        out = "ImportError: No module named 'umbra_hunter.main'"
+        hint = annotate_failure("python3 -m umbra_hunter.main", 1, out)
+        assert "umbra_hunter" in hint
 
 
 class TestGitShapes:

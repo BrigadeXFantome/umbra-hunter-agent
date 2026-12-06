@@ -7,7 +7,7 @@ import pytest
 
 import pm
 from agent.checkpoints import manager as checkpoint_manager
-from hermes_cli import working_diff
+from umbra_hunter import working_diff
 
 
 @pytest.mark.platforms("posix")

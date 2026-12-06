@@ -111,9 +111,9 @@ def acp(tmp_path, monkeypatch):
     provider = _LoopbackProvider()
 
     import acp_adapter.session as acp_session
-    import hermes_cli.config as cli_config
-    from hermes_cli import mcp_startup
-    from hermes_cli import runtime_provider
+    import umbra_hunter.config as cli_config
+    from umbra_hunter import mcp_startup
+    from umbra_hunter import runtime_provider
 
     monkeypatch.setattr(cli_config, "load_config", lambda *a, **k: {
         "model": {"provider": "openai-compat", "default": _MODEL, "context_length": 131072},

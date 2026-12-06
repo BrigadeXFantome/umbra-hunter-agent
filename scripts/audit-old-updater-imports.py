@@ -100,7 +100,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.append(str(REPO_ROOT))
-from hermes_agent.compat.paths import tree_moves
+from umbra_hunter.compat.paths import tree_moves
 
 # Known entrypoint seeds, not a history path filter. Discovery also scans
 # every reachable Python blob for entrypoint definitions at other addresses.
@@ -108,6 +108,9 @@ UPDATE_MODULE_CANDIDATES = (
     "hermes_cli/main.py",
     "hermes_cli/subcommands/update.py",
     "hermes_cli/update_cmd.py",
+    "umbra_hunter/main.py",
+    "umbra_hunter/subcommands/update.py",
+    "umbra_hunter/update_cmd.py",
 )
 
 # Known post-swap helpers: every function counts. Historical filenames are
@@ -117,11 +120,17 @@ UPDATE_MODULE_CANDIDATES = (
 POST_SWAP_HELPER_MODULES = (
     "hermes_cli/post_update.py",
     "hermes_cli/update_lock.py",
-    # Read every historical home of these helpers.
     "hermes_cli/backup.py",
     "hermes_cli/backup_restore.py",
     "hermes_cli/managed_uv.py",
     "hermes_cli/psutil_android.py",
+    "umbra_hunter/post_update.py",
+    "umbra_hunter/update_lock.py",
+    # Read every historical home of these helpers.
+    "umbra_hunter/backup.py",
+    "umbra_hunter/backup_restore.py",
+    "umbra_hunter/managed_uv.py",
+    "umbra_hunter/psutil_android.py",
     # Diagnostic tree audits also inspect the PM updater. These seeds do
     # not extend the historical cutoff: files absent there are skipped.
     "pm/__init__.py",
@@ -154,6 +163,9 @@ FIRST_PARTY_ROOTS = frozenset(
         "hermes_cli",
         "hermes_constants",
         "hermes_state",
+        "umbra_hunter",
+        "umbra_hunter_constants",
+        "umbra_hunter_state",
         "installation",
         "plugins",
         "pm",
@@ -218,7 +230,7 @@ def _called_names(node: ast.AST) -> set[str]:
 
     Covers the three shapes this codebase uses: ``foo()``,
     ``module.foo()``, and ``_m().foo()`` — update_cmd's lazy
-    ``hermes_cli.main`` handle, which re-exports these same helpers.
+    ``umbra_hunter.main`` handle, which re-exports these same helpers.
     Attribute calls that are not ours simply find no match in the
     module's own function table.
     """
@@ -413,7 +425,7 @@ def _requirements_in(
 def _module_of(node: ast.AST) -> str | None:
     """Best-effort: which module a getattr target refers to.
 
-    Handles the one real shape — ``sys.modules.get("hermes_cli.main")``
+    Handles the one real shape — ``sys.modules.get("umbra_hunter.main")``
     stashed in a local and then getattr'd (managed_uv does exactly this).
     """
     if isinstance(node, ast.Call):
@@ -929,7 +941,8 @@ def _audit_versions(index: HistoryIndex, entrypaths: set[str], read_sources, *, 
         enqueue(path, set(UPDATE_ENTRYPOINTS))
     for path in sorted(set(POST_SWAP_HELPER_MODULES) | {
         p for p in index.versions
-        if p.startswith("hermes_cli/update_cmd_") and p.endswith(".py")
+        if (p.startswith("hermes_cli/update_cmd_") or p.startswith("umbra_hunter/update_cmd_"))
+        and p.endswith(".py")
     }):
         enqueue(path, None)
 

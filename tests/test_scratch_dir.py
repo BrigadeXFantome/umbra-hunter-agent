@@ -16,14 +16,14 @@ from tests.waiting import wait_until
 import psutil
 import pytest
 
-from hermes_constants import apply_scratch_tmp_env, get_scratch_dir, prune_scratch_dir
+from umbra_hunter_constants import apply_scratch_tmp_env, get_scratch_dir, prune_scratch_dir
 
 
 def test_boot_hook_and_prompt_hand_the_prune_to_one_child(scratch_prune_spawns, tmp_path, monkeypatch):
     """The boot hook returns with TMPDIR pointing at a scratch dir that already exists and
     starts exactly one prune process, for that dir; the prompt build starts no other. A routed
     caller's process prunes the routed home's dir, never the launch home's."""
-    import hermes_constants as constants
+    import umbra_hunter_constants as constants
     from agent.prompt_builder import _local_host_hints
 
     monkeypatch.setattr(constants, "_scratch_pruned_roots", set())
@@ -55,7 +55,7 @@ def test_the_process_gate_keeps_its_chance_when_the_hour_is_not_up(scratch_prune
     observation that prompted this test). The first call must leave the door open, and the call
     after the hour must walk through it.
     """
-    import hermes_constants as constants
+    import umbra_hunter_constants as constants
 
     monkeypatch.setattr(constants, "_scratch_pruned_roots", set(), raising=False)
     home = tmp_path / "home"
@@ -171,7 +171,7 @@ def test_a_short_lived_process_still_completes_its_due_prune(tmp_path):
     doomed = _idle_entry(get_scratch_dir(routed, prune=False), "routed-lane")
     shell_entry = _idle_entry(get_scratch_dir(routed, prune=False), "shell-lane")
     repo = Path(__file__).resolve().parents[1]
-    launcher = ("import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; import hermes_constants as h; "
+    launcher = ("import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; import umbra_hunter_constants as h; "
                 "h.set_hermes_home_override(Path(sys.argv[2])); h.get_scratch_dir()")
     # shell (cwd in an idle entry, stays) -> wrapper (exits once the launcher does) -> launcher
     run = "import subprocess, sys; subprocess.run(sys.argv[1:], cwd={!r}, stdin=subprocess.DEVNULL, check=True)"
@@ -247,7 +247,7 @@ def test_boot_hook_still_prunes_when_a_user_tmpdir_wins(scratch_prune_spawns, tm
     temp vars alone. Stopping there left the 24h cleanup without a trigger on such a host:
     nothing else on the boot path asks for the scratch dir.
     """
-    import hermes_constants as hc
+    import umbra_hunter_constants as hc
 
     monkeypatch.setattr(hc, "_scratch_pruned_roots", set(), raising=False)
     home, user_tmp = tmp_path / "home", str(tmp_path / "user-tmp")
@@ -272,7 +272,7 @@ def test_boot_hook_starts_no_pass_on_windows(scratch_prune_spawns, tmp_path, mon
     plugin host, a profile hook) is often followed at once by a rename or delete of that profile,
     so a boot starts no pass there, however stale the stamp; sessions and the gateway still do.
     """
-    import hermes_constants as hc
+    import umbra_hunter_constants as hc
 
     monkeypatch.setattr(hc, "_scratch_pruned_roots", set(), raising=False)
     home = tmp_path / "home"
@@ -287,10 +287,10 @@ def test_boot_hook_starts_no_pass_on_windows(scratch_prune_spawns, tmp_path, mon
 
 
 def test_bootstrap_import_exports_scratch_to_process_and_children(tmp_path):
-    """``import hermes_bootstrap`` alone makes ``tempfile`` (this process AND a child) land in scratch."""
+    """``import umbra_hunter_bootstrap`` alone makes ``tempfile`` (this process AND a child) land in scratch."""
     env = {k: v for k, v in os.environ.items() if k not in ("TMPDIR", "TMP", "TEMP", "HERMES_SCRATCH_DIR")}
     env["HERMES_HOME"] = str(tmp_path)
-    code = ("import tempfile, os, subprocess, sys; import hermes_bootstrap; "
+    code = ("import tempfile, os, subprocess, sys; import umbra_hunter_bootstrap; "
             "print(tempfile.gettempdir()); "
             "print(subprocess.run([sys.executable, '-c', 'import tempfile;print(tempfile.gettempdir())'],"
             " capture_output=True, text=True).stdout.strip())")
@@ -441,7 +441,7 @@ class TestScratchDirPermissionPolicy:
         # Podman/containerd/K8s runtimes often don't export HERMES_CONTAINER; the canonical
         # _detect_container breadth (not the narrower legacy signal set) must skip the chmod.
         self._isolate_env(monkeypatch, tmp_path)
-        monkeypatch.setattr("hermes_constants._detect_container", lambda: True)
+        monkeypatch.setattr("umbra_hunter_constants._detect_container", lambda: True)
         pre = tmp_path / "cache" / "scratch"
         pre.mkdir(parents=True)
         os.chmod(pre, 0o750)
@@ -484,13 +484,13 @@ class TestScratchDirPermissionPolicy:
 @pytest.mark.platforms("posix")  # POSIX file modes
 def test_secure_file_skips_chmod_on_canonical_container_signal(tmp_path, monkeypatch):
     """_secure_file skips on the same canonical container signal that apply_secure_dir_policy /
-    get_scratch_dir already honor (one policy implementation in hermes_constants)."""
-    from hermes_cli import config
+    get_scratch_dir already honor (one policy implementation in umbra_hunter_constants)."""
+    from umbra_hunter import config
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
     for var in ("HERMES_MANAGED", "HERMES_CONTAINER", "HERMES_SKIP_CHMOD"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setattr("hermes_constants._detect_container", lambda: True)
+    monkeypatch.setattr("umbra_hunter_constants._detect_container", lambda: True)
     f = tmp_path / "config.yaml"
     f.write_text("", encoding="utf-8")
     os.chmod(f, 0o640)
@@ -921,7 +921,7 @@ def test_prune_owner_lookup_survives_symlinked_scratch_and_drops_orphaned_mcp_he
     """#132401 review: the owning home comes from the configured scratch path even when it is a
     symlink onto another disk, and an MCP helper whose recorded spawner died is an orphan again
     (reaped, entry removed) while a live background worker keeps its entry."""
-    from hermes_cli import process_identity
+    from umbra_hunter import process_identity
     from terminal_backends.process_registry import ProcessRegistry
 
     home = tmp_path / "home"
@@ -943,7 +943,7 @@ def test_prune_owner_lookup_survives_symlinked_scratch_and_drops_orphaned_mcp_he
     repo = str(Path(__file__).resolve().parents[1])
     spawner = subprocess.Popen(
         [sys.executable, "-c",
-         f"import sys; sys.path.insert(0, {repo!r}); from hermes_cli.process_identity import register_child; "
+         f"import sys; sys.path.insert(0, {repo!r}); from umbra_hunter.process_identity import register_child; "
          f"assert register_child({helper.pid}, 'mcp-helper'); import time; time.sleep(60)"],
         stdin=subprocess.DEVNULL, env={**os.environ, "HERMES_HOME": str(home)})
     wait_until(lambda: helper.pid in {e.get("pid") for e in process_identity.ledger_entries(all_installs=True)},

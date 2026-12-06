@@ -35,8 +35,8 @@ from ..conversation._store.search import (
 from . import _reconcile
 from ._base import AdminFile
 
-# caplog tests pin the "hermes_state" logger name.
-logger = logging.getLogger("hermes_state")
+# caplog tests pin the "umbra_hunter_state" logger name.
+logger = logging.getLogger("umbra_hunter_state")
 
 
 def _optimize_fts(holder: StoreHolder) -> int:

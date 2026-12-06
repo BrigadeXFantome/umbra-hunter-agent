@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_agent.compat.paths import current_path
+from umbra_hunter.compat.paths import current_path
 from scripts import check_config_yaml_readers, check_config_yaml_writers
 from scripts.code_health import cli
 from scripts.code_health.config import ENFORCEMENT

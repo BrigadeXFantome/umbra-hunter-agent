@@ -10,8 +10,8 @@ import json
 import time
 
 import agent.credential_pool as cp
-from hermes_cli.auth import read_credential_pool
-from hermes_constants import get_hermes_home
+from umbra_hunter.auth import read_credential_pool
+from umbra_hunter_constants import get_hermes_home
 
 _MODEL = "claude-opus-5"
 _OTHER = "claude-sonnet-5"

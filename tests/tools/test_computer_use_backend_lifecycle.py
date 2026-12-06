@@ -10,7 +10,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from umbra_hunter_constants import reset_hermes_home_override, set_hermes_home_override
 from browser import desktop_profile as browser
 from bots.desktop import lease, runtime as desktop
 from tools.computer_use import tool as cu

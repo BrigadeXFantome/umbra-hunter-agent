@@ -10,8 +10,8 @@ import os
 import pytest
 
 import session_retention
-from hermes_cli.plugins import get_plugin_manager
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+from umbra_hunter.plugins import get_plugin_manager
+from umbra_hunter_constants import reset_hermes_home_override, set_hermes_home_override
 from persistence import SessionId
 from persistence.authority.runtime import Delete, Sidebar
 from persistence.sqlite.authority._runtime_ends import begin_runtime_epoch

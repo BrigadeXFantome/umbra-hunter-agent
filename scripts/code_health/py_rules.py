@@ -878,6 +878,7 @@ def raw_thread(tree: ast.Module, ctx: Ctx) -> Iterable[int]:
 # new call blocks: an existing one stays until it is migrated, even when its function changes.
 _LEGACY_PROFILE_SETTERS = frozenset({
     "hermes_constants.set_hermes_home_override",
+    "umbra_hunter_constants.set_hermes_home_override",
     "agent.secret_scope.set_secret_scope",
     "terminal_backends.terminal_scope.set_terminal_scope",
     "terminal_backends.terminal_scope.install_profile_terminal_scope",

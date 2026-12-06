@@ -52,7 +52,7 @@ class FreshChild:
     def run(self, command, *, cwd, env):
         """Intercept ONLY the fresh-child seam, leaving the real JSON bridge intact."""
         assert command[:7] == [
-            sys.executable, "-I", "-S", "-B", "-X", "utf8", str(ROOT / "hermes_cli/_update_takeover.py"),
+            sys.executable, "-I", "-S", "-B", "-X", "utf8", str(ROOT / "umbra_hunter/_update_takeover.py"),
         ], f"old installer/fallback ran instead of takeover: {command!r}"
         assert len(command) == 9
         assert Path(command[0]).is_absolute()
@@ -83,7 +83,7 @@ class FreshChild:
 
         def check_import(name):
             if name == "pm" or name.startswith("pm.") or name in {
-                "hermes_cli._update_takeover", "hermes_cli.update_finish",
+                "umbra_hunter._update_takeover", "umbra_hunter.update_finish",
             }:
                 pytest.fail(f"fresh updater imported in the old parent: {name}")
 
@@ -98,16 +98,22 @@ class FreshChild:
             check_import(importlib.util.resolve_name(name, package) if name.startswith(".") else name)
             return real_import_module(name, package)
 
-        from hermes_cli import _old_updater
+        from umbra_hunter import _old_updater
 
-        with self.monkeypatch.context() as guard:
-            # The probe body stands in for a historical updater's call site; whether a
-            # real frame counts as one is pinned with real frames in test_retired_shims_runtime.
-            guard.setattr(_old_updater, "in_historical_update", lambda: True)
-            guard.setattr(builtins, "__import__", guarded_import)
-            guard.setattr(importlib, "import_module", guarded_import_module)
-            with pytest.raises(SystemExit) as stopped:
-                yield
+        meta_path_before = list(sys.meta_path)
+        sys.meta_path[:] = [finder for finder in meta_path_before if not getattr(finder, "strict", False)]
+        try:
+            with self.monkeypatch.context() as guard:
+                # The probe body stands in for a historical updater's call site; whether a
+                # real frame counts as one is pinned with real frames in test_retired_shims_runtime.
+                guard.setattr(_old_updater, "in_historical_update", lambda: True)
+                guard.setattr(builtins, "__import__", guarded_import)
+                guard.setattr(importlib, "import_module", guarded_import_module)
+                with pytest.raises(SystemExit) as stopped:
+                    yield
+        finally:
+            installed_finders = [finder for finder in sys.meta_path if finder not in meta_path_before]
+            sys.meta_path[:] = meta_path_before + installed_finders
         assert stopped.value.code == self.returncode
         assert len(self.requests) == before_calls + 1
         assert all(not path.exists() for path in self.paths[-1])
@@ -118,7 +124,7 @@ class FreshChild:
 
 @pytest.fixture
 def fresh_child(monkeypatch, no_external_work):
-    from hermes_cli import _old_updater
+    from umbra_hunter import _old_updater
 
     # Production caches across finally/atexit reentry. Test probes model separate
     # historical processes, so they must not inherit the previous probe's status.

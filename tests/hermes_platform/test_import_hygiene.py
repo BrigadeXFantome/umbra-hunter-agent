@@ -11,22 +11,22 @@ def test_platform_modules_only_import_stdlib_and_hermes_platform() -> None:
     code = """
 import sys
 before = set(sys.modules)
-import hermes_platform.host.facts
-import hermes_platform.host.gpu_adapters
-import hermes_platform.host.cuda_driver
-import hermes_platform.host.runtime
-import hermes_platform.host.products
-import hermes_platform.host.summary
-import hermes_platform.declaration
-import hermes_platform.resolver
-import hermes_platform.resolver.app
-import hermes_platform.resolver.availability
-import hermes_platform.resolver.known_dirs
+import umbra_hunter_platform.host.facts
+import umbra_hunter_platform.host.gpu_adapters
+import umbra_hunter_platform.host.cuda_driver
+import umbra_hunter_platform.host.runtime
+import umbra_hunter_platform.host.products
+import umbra_hunter_platform.host.summary
+import umbra_hunter_platform.declaration
+import umbra_hunter_platform.resolver
+import umbra_hunter_platform.resolver.app
+import umbra_hunter_platform.resolver.availability
+import umbra_hunter_platform.resolver.known_dirs
 new_top_levels = {name.partition('.')[0] for name in set(sys.modules) - before}
 unexpected = sorted(
     name
     for name in new_top_levels
-    if name not in sys.stdlib_module_names and not name.startswith('hermes_platform')
+    if name not in sys.stdlib_module_names and not name.startswith('umbra_hunter_platform')
 )
 assert not unexpected, unexpected
 """

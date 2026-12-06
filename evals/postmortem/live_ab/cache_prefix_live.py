@@ -24,7 +24,7 @@ if arm == "B":
     if hasattr(ad, "_manage_thinking_signatures"):
         ad._manage_thinking_signatures = _keep_all
 from run_agent import AIAgent
-from hermes_cli.runtime_provider import resolve_runtime_provider
+from umbra_hunter.runtime_provider import resolve_runtime_provider
 rt = resolve_runtime_provider(requested="nous", target_model="anthropic/claude-fable-5.1")
 sid = f"f0ab_{arm}_{int(time.time())}"
 ag = AIAgent(model="anthropic/claude-fable-5.1", provider="nous", base_url=rt.get("base_url"), api_key=rt.get("api_key"),
@@ -40,7 +40,7 @@ t0 = time.time()
 r = ag.run_conversation(task)
 print("final:", (r.get("final_response") or "")[:80], "| wall", round(time.time() - t0, 1), "s")
 time.sleep(1)
-from hermes_constants import get_hermes_home  # expands ~ and $VARS the way agent logging does
+from umbra_hunter_constants import get_hermes_home  # expands ~ and $VARS the way agent logging does
 with open(get_hermes_home() / "logs" / "agent.log", encoding="utf-8", errors="replace") as fh:
     log = "".join(line for line in fh if f"[{sid}]" in line and "API call #" in line)
 rows = re.findall(r"API call #(\d+): .*in=(\d+) out=(\d+) .*cache=(\d+)/(\d+) \((\d+)%\)", log)

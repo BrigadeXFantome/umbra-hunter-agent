@@ -22,7 +22,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
-from hermes_agent.compat.paths import tree_moves
+from umbra_hunter.compat.paths import tree_moves
 
 ROOT_MAX_CHARS = 12_100
 CHAIN_MAX_CHARS = 30_600  # 30,720 at 128k, less the "## <label>" header and join the loader adds per file

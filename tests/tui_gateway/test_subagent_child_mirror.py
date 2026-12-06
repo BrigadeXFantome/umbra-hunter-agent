@@ -22,12 +22,12 @@ def server():
     with patch.dict(
         "sys.modules",
         {
-            "hermes_constants": MagicMock(
+            "umbra_hunter_constants": MagicMock(
                 get_hermes_home=MagicMock(return_value="/tmp/hermes_test_child_mirror")
             ),
-            "hermes_cli.env_loader": MagicMock(),
-            "hermes_cli.banner": MagicMock(),
-            "hermes_state": MagicMock(),
+            "umbra_hunter.env_loader": MagicMock(),
+            "umbra_hunter.banner": MagicMock(),
+            "umbra_hunter_state": MagicMock(),
         },
     ):
         import importlib

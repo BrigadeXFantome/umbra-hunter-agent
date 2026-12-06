@@ -9,7 +9,7 @@ import importlib
 import sys
 
 import pytest
-import hermes_yaml as yaml
+import umbra_hunter_yaml as yaml
 
 
 @pytest.fixture()
@@ -32,7 +32,7 @@ def voice_home(tmp_path, monkeypatch):
         # sees ITS config, not the previous test's.
         for name in list(sys.modules):
             if name in {
-                "hermes_cli.config",
+                "umbra_hunter.config",
                 "speech.transcription.transcriber",
                 "tools.tts_tool",
                 "speech.voice.client_config",

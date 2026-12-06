@@ -32,7 +32,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from hermes_agent.compat.paths import current_path
+from umbra_hunter.compat.paths import current_path
 from pm.filesystem import is_junction
 from scripts.check_detached_spawns import (
     SCAN_ROOT_FILES as _DETACHED_ROOT_FILES,
@@ -50,7 +50,7 @@ _EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 _PATH_ARG_LIMIT = 500
 # Mirrors ALL_ROOTS in scripts/check-windows-footguns.py so scoped footguns match `--all` scope.
 _FOOTGUN_ROOTS = (
-    "hermes_cli",
+    "umbra_hunter",
     "gateway",
     "tools",
     "browser",
@@ -336,7 +336,7 @@ def _full_guard_triggers(
             or p
             in {
                 "persistence_assembly.py",
-                "hermes_state_loop_guard.py",
+                "umbra_hunter_state_loop_guard.py",
                 "tools/session_search_tool.py",
                 "scripts/ci/check_backend_imports.py",
             }

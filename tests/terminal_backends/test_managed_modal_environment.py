@@ -32,26 +32,26 @@ def _restore_tool_and_agent_modules():
     original_modules = {
         name: module
         for name, module in sys.modules.items()
-        if name in {"tools", "terminal_backends", "agent", "hermes_cli"}
+        if name in {"tools", "terminal_backends", "agent", "umbra_hunter"}
         or name.startswith("tools.")
         or name.startswith("terminal_backends.")
         or name.startswith("agent.")
-        or name.startswith("hermes_cli.")
+        or name.startswith("umbra_hunter.")
     }
     try:
         yield
     finally:
-        _reset_modules(("tools", "terminal_backends", "agent", "hermes_cli"))
+        _reset_modules(("tools", "terminal_backends", "agent", "umbra_hunter"))
         sys.modules.update(original_modules)
 
 
 def _install_fake_tools_package(*, credential_mounts=None):
-    _reset_modules(("tools", "terminal_backends", "agent", "hermes_cli"))
+    _reset_modules(("tools", "terminal_backends", "agent", "umbra_hunter"))
 
-    hermes_cli = types.ModuleType("hermes_cli")
-    hermes_cli.__path__ = []  # type: ignore[attr-defined]
-    sys.modules["hermes_cli"] = hermes_cli
-    sys.modules["hermes_cli.config"] = types.SimpleNamespace(
+    umbra_hunter = types.ModuleType("umbra_hunter")
+    umbra_hunter.__path__ = []  # type: ignore[attr-defined]
+    sys.modules["umbra_hunter"] = umbra_hunter
+    sys.modules["umbra_hunter.config"] = types.SimpleNamespace(
         get_hermes_home=lambda: Path(tempfile.gettempdir()) / "hermes-home",
     )
 

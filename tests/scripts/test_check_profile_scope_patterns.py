@@ -9,7 +9,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from hermes_agent.compat.paths import PathMoves
+from umbra_hunter.compat.paths import PathMoves
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "check_profile_scope_patterns.py"
 

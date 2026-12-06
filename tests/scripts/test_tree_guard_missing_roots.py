@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_agent.compat.paths import current_path
+from umbra_hunter.compat.paths import current_path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

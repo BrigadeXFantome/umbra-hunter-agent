@@ -43,7 +43,7 @@ setattr(amc, name, _wrapped)
 if hasattr(ad, name): setattr(ad, name, _wrapped)
 print("hooked converter:", name)
 from run_agent import AIAgent
-from hermes_cli.runtime_provider import resolve_runtime_provider
+from umbra_hunter.runtime_provider import resolve_runtime_provider
 rt = resolve_runtime_provider(requested="nous", target_model="anthropic/claude-fable-5.1")
 sid = f"f0wire_{arm}_{int(time.time())}"
 ag = AIAgent(model="anthropic/claude-fable-5.1", provider="nous", base_url=rt.get("base_url"), api_key=rt.get("api_key"),
@@ -57,7 +57,7 @@ task = (f"Work in {work} (create it). Before EACH tool call, think carefully for
         "5) read it back; then reply DONE.")
 ag.run_conversation(task)
 time.sleep(1)
-from hermes_constants import get_hermes_home  # expands ~ and $VARS the way agent logging does
+from umbra_hunter_constants import get_hermes_home  # expands ~ and $VARS the way agent logging does
 with open(get_hermes_home() / "logs" / "agent.log", encoding="utf-8", errors="replace") as fh:
     log = "".join(line for line in fh if f"[{sid}]" in line and "API call #" in line)
 rows = re.findall(r"API call #(\d+): .*in=(\d+) out=(\d+) .*cache=(\d+)/(\d+) \((\d+)%\)", log)

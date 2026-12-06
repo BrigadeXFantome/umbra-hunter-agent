@@ -49,7 +49,7 @@ def _interleave_addrinfos(addrinfos: list[tuple]) -> list[tuple]:
 def _quiet_unregister(selector, sock) -> None:
     try:
         selector.unregister(sock)
-    except Exception:
+    except Exception:  # health: allow BLE001, S110 -- early cleanup must not mask the connect failure
         pass
 
 
@@ -261,7 +261,7 @@ _ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004
 def enable_windows_vt(streams=None) -> bool:
     """Opt the console behind stdout/stderr in to ANSI escape processing.
 
-    ``hermes_cli.colors`` and the skins emit raw SGR codes whenever stdout is a TTY. A
+    ``umbra_hunter.colors`` and the skins emit raw SGR codes whenever stdout is a TTY. A
     conhost console (PowerShell 5.1, cmd.exe, the installer's ``hermes setup``) prints
     them as ``←[35m`` until the output handle has ENABLE_VIRTUAL_TERMINAL_PROCESSING, and
     shells hand native children a console with it off. The mode belongs to the console
@@ -305,8 +305,8 @@ def suppress_platform_ver_console() -> None:
     and Python 3.11.0/3.11.1 (no ``encoding="locale"`` fix) strict-utf-8-decodes the OEM
     code page output under PEP 540 mode and raises (#69413). Returning the inputs makes
     ``win32_ver()`` fall back to ``sys.getwindowsversion()`` — same data, no subprocess.
-    Mirrors ``hermes_cli._subprocess_compat.suppress_platform_ver_console`` for callers
-    that never import ``hermes_cli.main``; double application is harmless.
+    Mirrors ``umbra_hunter._subprocess_compat.suppress_platform_ver_console`` for callers
+    that never import ``umbra_hunter.main``; double application is harmless.
     """
     if not _IS_WINDOWS:
         return
@@ -319,7 +319,7 @@ def suppress_platform_ver_console() -> None:
                 return system, release, version
 
             platform._syscmd_ver = _quiet_syscmd_ver
-    except Exception:
+    except Exception:  # health: allow BLE001, S110 -- console hardening must never block startup
         pass  # hardening only — never break an entry point
 
 
@@ -460,18 +460,18 @@ def export_scratch_tmp_env() -> None:
 
     System temp is tmpfs on most Linux hosts and containers; Hermes' browser profiles, PTY
     probes and every ``tempfile`` default a child script makes would eat RAM there. Runs at
-    import so every entry point and every child they spawn inherits it; ``hermes_cli.main``
+    import so every entry point and every child they spawn inherits it; ``umbra_hunter.main``
     re-runs it after ``--profile`` re-homes the process. Never raises.
     """
     try:
-        from hermes_constants import export_scratch_tmp_env as _export
+        from umbra_hunter_constants import export_scratch_tmp_env as _export
         _export()
-    except Exception:
+    except Exception:  # health: allow BLE001, S110 -- preserve startup while profile setup is unavailable
         pass  # a missing/unwritable home just leaves the system temp dir in place
 
 
-# Apply on import — entry points just need ``import hermes_bootstrap``
-# (or ``from hermes_bootstrap import apply_windows_utf8_bootstrap``) at
+# Apply on import — entry points just need ``import umbra_hunter_bootstrap``
+# (or ``from umbra_hunter_bootstrap import apply_windows_utf8_bootstrap``) at
 # the very top of their module, before importing anything else.  The
 # import side effect does the right thing.
 apply_windows_utf8_bootstrap()
@@ -512,32 +512,38 @@ harden_import_path(str(_root))
 
 def _settle_interrupted_update() -> None:
     """Put back the tree a killed ``hermes update`` left half-moved, before PM, launch preparation or
-    any Hermes package imports from it (``hermes_cli._early_recovery``; ``hermes_cli.main`` repeats the
-    call for entries that never reach this module). A killed ZIP swap can leave ``hermes_cli/`` itself
+    any Hermes package imports from it (``umbra_hunter._early_recovery``; ``umbra_hunter.main`` repeats the
+    call for entries that never reach this module). A killed ZIP swap can leave ``umbra_hunter/`` itself
     moved aside: the journal-driven restore then runs from that moved-aside copy, the code that wrote
     the journal. Root files are never absent mid-swap (``update_cmd_zip._commit_staged_replacements``)."""
     try:
-        from hermes_cli import _early_recovery as recovery
+        from umbra_hunter import _early_recovery as recovery
     except ImportError:
-        moved_aside = _root / "hermes_cli.hermes-update-old" / "_early_recovery.py"
-        if not (_root / ".hermes-update-zip-swap").is_file() or not moved_aside.is_file():
+        if not (_root / ".hermes-update-zip-swap").is_file():
             return  # not a torn update: the imports below report the real damage
         import types
 
-        # The moved-aside directory stands in as ``hermes_cli`` (its ``__init__`` not run), so the
-        # repair's own ``from hermes_cli import update_lock`` finds the custody code beside it:
-        # without that the restore refuses to repair unguarded. Dropped again unless it relaunches.
-        package = types.ModuleType("hermes_cli")
-        package.__path__ = [str(moved_aside.parent), str(_root / "hermes_cli")]
-        sys.modules["hermes_cli"] = package
-        try:
-            from hermes_cli import _early_recovery as recovery
-
-            if recovery.restore_interrupted_pull(_root):
-                recovery.relaunch_after_restore()
-        finally:
-            for name in [n for n in sys.modules if n == "hermes_cli" or n.startswith("hermes_cli.")]:
+        backups = (
+            ("umbra_hunter", "umbra_hunter.hermes-update-old"),
+            ("hermes_cli", "hermes_cli.hermes-update-old"),
+        )
+        for package_name, backup_name in backups:
+            moved_aside = _root / backup_name / "_early_recovery.py"
+            if not moved_aside.is_file():
+                continue
+            for name in [n for n in sys.modules if n == package_name or n.startswith(f"{package_name}.")]:
                 del sys.modules[name]
+            package = types.ModuleType(package_name)
+            package.__path__ = [str(moved_aside.parent), str(_root / package_name)]
+            sys.modules[package_name] = package
+            try:
+                recovery = __import__(f"{package_name}._early_recovery", fromlist=["*"])
+                if recovery.restore_interrupted_pull(_root):
+                    recovery.relaunch_after_restore()
+            finally:
+                for name in [n for n in sys.modules if n == package_name or n.startswith(f"{package_name}.")]:
+                    del sys.modules[name]
+            return
         return
     if recovery.restore_interrupted_pull(_root):
         recovery.relaunch_after_restore()
@@ -546,18 +552,18 @@ def _settle_interrupted_update() -> None:
 _settle_interrupted_update()
 
 # After the repair above: a merge killed while writing hermes_agent/ must not keep the repair from running.
-from hermes_agent.compat import install as _install_compat
+from umbra_hunter.compat import install as _install_compat
 
 _install_compat()
 
 
 def _pin_launcher_home() -> None:
-    """A minted launcher (``hermes_cli._launchers``) pins ``HERMES_HOME`` to the install's default
-    root. That needs ``hermes_constants`` from the checkout, so the launcher asks for it here, after
-    the repair above: a merge killed while writing ``hermes_constants.py`` must not keep the repair
+    """A minted launcher (``umbra_hunter._launchers``) pins ``HERMES_HOME`` to the install's default
+    root. That needs ``umbra_hunter_constants`` from the checkout, so the launcher asks for it here, after
+    the repair above: a merge killed while writing ``umbra_hunter_constants.py`` must not keep the repair
     from ever running. The flag name is ``_launchers.PIN_DEFAULT_HOME_FLAG``."""
     if getattr(sys, "_hermes_pin_default_home", False) and not os.environ.get("HERMES_HOME"):
-        from hermes_constants import get_default_hermes_root
+        from umbra_hunter_constants import get_default_hermes_root
 
         os.environ["HERMES_HOME"] = str(get_default_hermes_root())
 
@@ -569,7 +575,7 @@ if _legacy_post_swap is not None:
     # This continuation exists precisely because the replacement tree may not
     # run under the old release's dependency graph. Take it over before PM
     # activation, launch preparation, or argparse imports any of that graph.
-    from hermes_cli.update_handoff import _continue_legacy_post_swap
+    from umbra_hunter.update_handoff import _continue_legacy_post_swap
 
     _handoff_path, _argv_tail = _legacy_post_swap
     raise SystemExit(_continue_legacy_post_swap(_handoff_path, argv_tail=_argv_tail))
@@ -582,14 +588,14 @@ class RelaunchExit(SystemExit):
 
 
 from pm.environments import activate_dependencies, install_state_permission_message
-from hermes_cli._early_recovery import recover_if_needed
+from umbra_hunter._early_recovery import recover_if_needed
 
-from hermes_cli._parser import command_argv
+from umbra_hunter._parser import command_argv
 
 # Repair needs only stdlib. Do not activate the damaged tree to reach it.
 _pm_repair = command_argv(sys.argv[1:])[:2] == ["pm", "repair"]
 if not _pm_repair:
-    from hermes_cli.venv_sync import prepare_launch, relaunch_command
+    from umbra_hunter.venv_sync import prepare_launch, relaunch_command
 
     try:
         _launch_python = prepare_launch(_root, sys.argv[1:])
@@ -601,11 +607,11 @@ if not _pm_repair:
             )
             if os.name == "nt":
                 # Not a bare subprocess.call: the child must keep the launcher's job (see helper).
-                from hermes_cli.update_lock import call_relaunched
+                from umbra_hunter.update_lock import call_relaunched
 
                 raise RelaunchExit(call_relaunched(_command))
             os.execv(str(_launch_python), _command)
-    except Exception as exc:
+    except Exception as exc:  # health: allow BLE001 -- report update failure and keep existing dependencies usable
         if isinstance(exc, PermissionError) and (message := install_state_permission_message(_root, exc)):
             print(f"hermes: {message}", file=sys.stderr)
             raise SystemExit(1) from None
@@ -624,7 +630,7 @@ if not _pm_repair:
             print(f"hermes: {message}", file=sys.stderr)
             raise SystemExit(1) from None
         if command_argv(sys.argv[1:])[:1] != ["pm"]:
-            from hermes_cli.venv_sync import unbootable_launch_exit_code
+            from umbra_hunter.venv_sync import unbootable_launch_exit_code
 
             print(f"hermes: {exc}; run `hermes pm repair`", file=sys.stderr)
             raise SystemExit(unbootable_launch_exit_code(_root)) from None

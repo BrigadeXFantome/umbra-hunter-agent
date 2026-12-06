@@ -33,7 +33,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.backup import (
+from umbra_hunter.backup import (
     _safe_copy_db,
     create_quick_snapshot,
     verify_sqlite_integrity,

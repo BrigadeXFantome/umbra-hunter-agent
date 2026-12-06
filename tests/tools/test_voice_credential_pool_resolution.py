@@ -40,7 +40,7 @@ def _clean_env(monkeypatch):
 @pytest.fixture(autouse=True)
 def _no_dotenv(monkeypatch):
     """Keep the developer's real ~/.hermes/.env out of these tests."""
-    import hermes_cli.config as config_mod
+    import umbra_hunter.config as config_mod
 
     monkeypatch.setattr(config_mod, "load_env", dict)
     yield
@@ -176,7 +176,7 @@ class TestMultiplexScope:
         import json
 
         from agent import secret_scope as ss
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from umbra_hunter_constants import reset_hermes_home_override, set_hermes_home_override
         from tools.tool_backend_helpers import resolve_openai_audio_api_key
 
         root, other = tmp_path / "hermes", tmp_path / "hermes" / "profiles" / "b"

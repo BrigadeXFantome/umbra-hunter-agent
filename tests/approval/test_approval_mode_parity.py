@@ -42,8 +42,8 @@ def tui_server():
     with patch.dict(
         "sys.modules",
         {
-            "hermes_cli.env_loader": MagicMock(),
-            "hermes_cli.banner": MagicMock(),
+            "umbra_hunter.env_loader": MagicMock(),
+            "umbra_hunter.banner": MagicMock(),
         },
     ):
         yield importlib.import_module("tui_gateway.server")

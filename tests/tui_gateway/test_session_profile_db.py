@@ -53,8 +53,8 @@ def server(hermes_home):
     with patch.dict(
         "sys.modules",
         {
-            "hermes_cli.env_loader": MagicMock(),
-            "hermes_cli.banner": MagicMock(),
+            "umbra_hunter.env_loader": MagicMock(),
+            "umbra_hunter.banner": MagicMock(),
         },
     ):
         mod = importlib.import_module("tui_gateway.server")

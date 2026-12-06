@@ -104,6 +104,18 @@ _MOVES_X = {"hermes_agent/compat/moves.py": 'MOVES: dict[str, str] = {"x": "herm
 _SPAWN = 'import subprocess\n\n\ndef f():\n    return subprocess.run(["python", "hermes_agent/x/tool.py"])\n'
 
 
+@pytest.mark.parametrize("moves_path", (
+    "umbra_hunter/compat/moves.py",
+    "hermes_agent/compat/moves.py",
+))
+def test_tree_moves_reads_current_and_legacy_compat_paths(tmp_path, moves_path):
+    repo, _ = _repo(tmp_path)
+    content = 'MOVES: dict[str, str] = {"hermes_cli": "umbra_hunter"}\n'
+    head = _commit(repo, {moves_path: content})
+
+    assert gitio.tree_moves(repo, head) == {"hermes_cli": "umbra_hunter"}
+
+
 def test_old_violation_stays_old_when_the_base_already_names_a_moved_module_new(tmp_path, capsys):
     # A stacked PR is judged against the previous chunk, whose files already name earlier-moved
     # modules the new way: the head's MOVES must not make an old violation on such a line new.

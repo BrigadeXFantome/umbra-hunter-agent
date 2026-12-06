@@ -9,7 +9,7 @@ import time
 import pytest
 
 import agent.model_metadata as mm
-from hermes_cli import codex_models
+from umbra_hunter import codex_models
 
 CHATGPT = "https://chatgpt.com/backend-api/codex"
 GATEWAY = "https://codex-gateway.example/v1"

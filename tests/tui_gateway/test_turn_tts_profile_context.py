@@ -4,7 +4,7 @@ import threading
 
 import pytest
 
-from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+from umbra_hunter_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
 
 
 @pytest.fixture
@@ -23,7 +23,7 @@ def profile_b(tmp_path, monkeypatch):
 
 def _speaker(monkeypatch):
     """Replace the real speaker with one that records the home it runs under."""
-    from hermes_cli import voice
+    from umbra_hunter import voice
     seen, done = {}, threading.Event()
 
     def speak_text(text, stop_event=None):

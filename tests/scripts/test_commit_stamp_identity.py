@@ -14,8 +14,8 @@ def test_stamp_uses_built_commit_even_with_dispatch_sha_and_refuses_mismatch(tmp
     repo = tmp_path / 'repo'
     repo.mkdir()
     for relative in ('scripts/write_install_stamp.py',
-                     'hermes_cli/__init__.py', 'hermes_cli/update_channel.py', 'hermes_cli/release_channels.py',
-                     'pm/paths.py', 'pm/environments.py', 'hermes_cli/steward.py', 'hermes_constants.py'):
+                     'umbra_hunter/__init__.py', 'umbra_hunter/update_channel.py', 'umbra_hunter/release_channels.py',
+                     'pm/paths.py', 'pm/environments.py', 'umbra_hunter/steward.py', 'umbra_hunter_constants.py'):
         dest = repo / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / relative, dest)

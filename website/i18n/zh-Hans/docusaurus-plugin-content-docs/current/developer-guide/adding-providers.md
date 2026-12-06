@@ -340,7 +340,7 @@ Prompt（提示词）缓存和 provider 专属的调节项很容易出现回归�
 再使用标准运行器；它会隔离每个测试文件并清除凭据环境变量：
 
 ```bash
-scripts/run_tests.sh tests/hermes_cli/test_runtime_provider_resolution.py tests/cli/test_cli_provider_resolution.py tests/hermes_cli/test_setup_model_provider.py tests/run_agent/test_provider_parity.py -q
+scripts/run_tests.sh tests/umbra_hunter/test_runtime_provider_resolution.py tests/cli/test_cli_provider_resolution.py tests/umbra_hunter/test_setup_model_provider.py tests/run_agent/test_provider_parity.py -q
 ```
 
 对于更深层的修改，在推送前运行完整测试套件：

@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import projects_db
-from hermes_constants import get_hermes_home
+from umbra_hunter import projects_db
+from umbra_hunter_constants import get_hermes_home
 from persistence.core.errors import AuthorityRefusal
 from tests.fixtures.storage_seed import seed_messages, seed_session
 
@@ -371,7 +371,7 @@ class TestHttpSessionProjectMembership:
         except ImportError:
             pytest.skip("fastapi/starlette not installed")
 
-        from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+        from umbra_hunter.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
         self.home = get_hermes_home()
         self.auth_client = TestClient(app)

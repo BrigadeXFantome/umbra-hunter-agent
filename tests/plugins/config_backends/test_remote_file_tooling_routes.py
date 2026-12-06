@@ -39,8 +39,8 @@ def plane(tmp_path, monkeypatch):
 
 @pytest.fixture
 def client(monkeypatch):
-    from hermes_cli import web_server
-    from hermes_cli.web_routers import ops
+    from umbra_hunter import web_server
+    from umbra_hunter.web_routers import ops
 
     spawned: list[list[str]] = []
 

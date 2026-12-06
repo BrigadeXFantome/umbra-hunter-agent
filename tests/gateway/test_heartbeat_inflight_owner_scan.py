@@ -7,7 +7,7 @@ import pytest
 from gateway.config import Platform
 from gateway.session import SessionSource
 from gateway.session_authority import SessionAuthority
-from hermes_cli.heartbeat import HeartbeatState, save_heartbeat
+from umbra_hunter.heartbeat import HeartbeatState, save_heartbeat
 from persistence.conversation.lineage import CompressionChild
 from persistence.conversation.messages import NewMessage
 from tests.fixtures.storage_seed import seed_session

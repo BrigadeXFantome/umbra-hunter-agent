@@ -99,9 +99,9 @@ def reload_plugins_verb(runner: Any, loop: asyncio.AbstractEventLoop) -> Callabl
     truthful "active now" reaches the caller."""
 
     def _handler(params: Optional[dict] = None) -> dict:
-        from hermes_constants import get_hermes_home, hermes_home_key
-        from hermes_cli.plugins import discover_plugins, get_plugin_manager
-        from hermes_cli.plugins_activation import activation_summaries, dependency_blocked_summaries
+        from umbra_hunter_constants import get_hermes_home, hermes_home_key
+        from umbra_hunter.plugins import discover_plugins, get_plugin_manager
+        from umbra_hunter.plugins_activation import activation_summaries, dependency_blocked_summaries
         from gateway.run import _profile_runtime_scope
         params = params or {}
         gateway_home = Path(get_hermes_home())

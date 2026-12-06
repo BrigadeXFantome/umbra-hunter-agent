@@ -25,7 +25,7 @@ _STATE_DB_GUARD_BYPASS_ENV = "HERMES_STATE_DB_GUARD_BYPASS"
 
 def _real_platform_state_root() -> Optional[Path]:
     """The REAL platform-default Hermes root. Avoids ``Path.home()`` /
-    ``hermes_constants`` (tests monkeypatch Path.home to a tempdir); ``expanduser``
+    ``umbra_hunter_constants`` (tests monkeypatch Path.home to a tempdir); ``expanduser``
     reads HOME/passwd, which the conftest never rewrites."""
     try:
         home = Path(os.path.expanduser("~"))
@@ -140,7 +140,7 @@ def _is_production_state_db(resolved: Path, root: Path) -> bool:
 # teardown in tests/conftest.py (_close_leaked_session_dbs) can close whatever
 # a test forgot to close. Dozens of tests open a store directly and never
 # close it; each instance holds a writer connection plus pooled readers, and a
-# single-process run over tests/hermes_cli/ accumulated 16-25 GB RSS (OOM
+# single-process run over tests/umbra_hunter/ accumulated 16-25 GB RSS (OOM
 # incident 20260816). The per-file runner masks this in CI; the registry fixes
 # the class at the source instead of patching ~40 test files.
 #

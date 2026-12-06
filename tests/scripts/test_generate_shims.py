@@ -50,7 +50,7 @@ def repo(tmp_path: Path) -> Path:
         "hermes_agent/oldpkg/data.py": "# copied byte for byte\nX = 1\n",
         "hermes_agent/oldtop.py": "",
         "oldtop.py": "# hand-written\n",
-        "hermes_bootstrap.py": "import sys\nsys.stderr.write('bootstrap ran\\n')\n",
+        "umbra_hunter_bootstrap.py": "import sys\nsys.stderr.write('bootstrap ran\\n')\n",
         ".gitattributes": "*.py text eol=lf\n" + BLOCK,
         ".gitignore": "__pycache__/\noldpkg/build/\n",
         "pyproject.toml": '[tool.hermes]\nupdate-startup-files = ["oldtop.py"]\n',
@@ -96,7 +96,7 @@ def test_run_as_a_script_does_not_import_from_the_old_folder(repo):
 
 
 def test_old_name_launch_repairs_a_torn_update_before_importing_hermes_agent(repo):
-    # The entry's first import, hermes_bootstrap, repairs a killed update; a merge killed while writing
+    # The entry's first import, umbra_hunter_bootstrap, repairs a killed update; a merge killed while writing
     # hermes_agent/ must not stop `python -m <old name>` from reaching it.
     (repo / "hermes_agent/compat/__init__.py").write_text("def install(", encoding="utf-8")
     assert "bootstrap ran" in _run(repo, "-m", "oldpkg.tool").stderr
@@ -119,7 +119,7 @@ def test_old_name_launch_from_a_cwd_with_another_hermes_agent_runs_this_trees_mo
 def test_old_name_launch_on_a_healthy_tree_does_not_run_the_bootstrap(repo):
     # Light -m targets (an old updater's abort recovery, uninstall) never imported the bootstrap, so a
     # bootstrap that fails (dependencies that do not activate) must not stop them.
-    (repo / "hermes_bootstrap.py").write_text("import sys\nsys.exit('bootstrap ran')\n", encoding="utf-8")
+    (repo / "umbra_hunter_bootstrap.py").write_text("import sys\nsys.exit('bootstrap ran')\n", encoding="utf-8")
     result = _run(repo, "-m", "oldpkg.tool", "a")
     assert (result.returncode, result.stdout.strip()) == (0, "argv ['a']"), result.stderr
 
@@ -131,7 +131,7 @@ def test_loaded_by_path_carries_the_moved_names(repo):
 
 
 def test_copy_row_for_a_data_file_copies_that_file(repo):
-    # Released apps fetch hermes_cli/local_runtime/catalog.json from main by URL, so the old path must
+    # Released apps fetch umbra_hunter/local_runtime/catalog.json from main by URL, so the old path must
     # keep the moved data file's bytes, not its sibling module's.
     _write(repo, {"hermes_agent/oldpkg/data.json": '{"schema_version": 3}\n'})
     names = repo / "hermes_agent/compat/required_names.py"
@@ -160,7 +160,7 @@ def test_exists_row_writes_a_marker_that_refuses_to_load(repo):
 def test_platform_folders_a_release_scans_keep_their_marker_and_manifest():
     # Released code accepts plugins/platforms/<name>/ only with __init__.py and plugin.yaml, and only then
     # loads <name>/gateway_env.py. A gateway_env.py row without the other two does nothing.
-    from hermes_agent.compat.required_names import REQUIRED_NAMES
+    from umbra_hunter.compat.required_names import REQUIRED_NAMES
 
     folders = {name.rsplit("/", 1)[0] for name in REQUIRED_NAMES if name.startswith("plugins/platforms/")}
     assert len(folders) >= 16

@@ -172,6 +172,6 @@ recycled PID gets killed on reclaim.
 
 ## Tests
 
-`tests/cron/`, `tests/hermes_cli/test_kanban*.py`, `tests/tools/test_kanban*.py`. Schedule parsing
+`tests/cron/`, `tests/umbra_hunter/test_kanban*.py`, `tests/tools/test_kanban*.py`. Schedule parsing
 and catch-up windows are pure functions — test them as data. Never assert on the verb list or
 toolset size (root: no change-detectors). Time-based tests use loose bounds (≥ 2s) and event sync.

@@ -324,10 +324,10 @@ At minimum, touch the tests that guard provider wiring.
 
 Common places:
 
-- `tests/hermes_cli/test_runtime_provider_resolution.py`
-- `tests/hermes_cli/test_cli_provider_resolution.py`
-- `tests/hermes_cli/test_model_switch_custom_providers.py` (and adjacent `tests/hermes_cli/test_model_switch_*.py`)
-- `tests/hermes_cli/test_setup_model_provider.py`
+- `tests/umbra_hunter/test_runtime_provider_resolution.py`
+- `tests/umbra_hunter/test_cli_provider_resolution.py`
+- `tests/umbra_hunter/test_model_switch_custom_providers.py` (and adjacent `tests/umbra_hunter/test_model_switch_*.py`)
+- `tests/umbra_hunter/test_setup_model_provider.py`
 - `tests/agent/test_provider_parity.py`
 - `tests/agent/test_run_agent.py`
 - `tests/agent/test_<provider>_adapter.py` for a native provider
@@ -346,7 +346,7 @@ then use the canonical runner, which isolates each file and scrubs credentials:
 
 ```bash
 
-scripts/run_tests.sh tests/hermes_cli/test_runtime_provider_resolution.py tests/hermes_cli/test_cli_provider_resolution.py tests/hermes_cli/test_setup_model_provider.py tests/agent/test_provider_parity.py -q
+scripts/run_tests.sh tests/umbra_hunter/test_runtime_provider_resolution.py tests/umbra_hunter/test_cli_provider_resolution.py tests/umbra_hunter/test_setup_model_provider.py tests/agent/test_provider_parity.py -q
 ```
 
 For deeper changes, run the full suite before pushing:

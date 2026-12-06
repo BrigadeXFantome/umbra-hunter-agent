@@ -30,7 +30,7 @@ from agent.anthropic_message_convert import (
 from agent.errors import EmptyStreamError
 from agent.tool_history_as_text import tool_history_for_request
 
-from hermes_cli.version_info import get_version_info
+from umbra_hunter.version_info import get_version_info
 
 
 # ``import anthropic`` is deliberately NOT at module top: the SDK costs ~220 ms of imports and
@@ -304,7 +304,7 @@ def find_claude_code_cli(command: str) -> Optional[str]:
     agree with version detection about whether the CLI is installed under a GUI/service PATH."""
     if command not in _CLAUDE_CODE_NAMES:
         return None
-    from hermes_platform.resolver import locate_command
+    from umbra_hunter_platform.resolver import locate_command
 
     found = locate_command(command, known_dirs=_CLAUDE_CODE_PREFIXES).command
     return found[0] if found else None
@@ -504,7 +504,7 @@ def _custom_provider_extra_headers(base_url, provider=None, requested_provider=N
         return {}
     try:
         from agent.custom_entry_pool import custom_runtime_name
-        from hermes_cli.config import get_custom_provider_extra_headers
+        from umbra_hunter.config import get_custom_provider_extra_headers
         return get_custom_provider_extra_headers(
             str(base_url), provider_name=custom_runtime_name(provider, requested_provider, str(base_url)))
     except Exception:

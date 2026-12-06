@@ -16,8 +16,8 @@ import time
 
 import pytest
 
-import hermes_cli.auth as auth_mod
-from hermes_cli import auth_codex
+import umbra_hunter.auth as auth_mod
+from umbra_hunter import auth_codex
 from tests.waiting import wait_until
 
 

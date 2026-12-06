@@ -12,7 +12,7 @@ from __future__ import annotations
 import time
 from types import SimpleNamespace
 
-from hermes_cli import auth
+from umbra_hunter import auth
 from agent.credential_pool import CredentialPool
 
 

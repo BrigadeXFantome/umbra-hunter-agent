@@ -48,7 +48,7 @@ async def prune(connection, ref, params):
 
 
 async def _apply(authority, filters, never_active, ids=None, empty=False):
-    from hermes_constants import get_hermes_home
+    from umbra_hunter_constants import get_hermes_home
     from gateway.session_ingress_media import native_inputs_root
     from gateway.session_mutations import retire_live_sessions
     from gateway.session_persistence import authority_persistence
@@ -88,7 +88,7 @@ async def _apply(authority, filters, never_active, ids=None, empty=False):
                                sessions_dir=sessions_dir)
         return outcome
 
-    def delete_named(named_ids):  # the dashboard's bulk delete (``hermes_cli/web_routers/sessions.py``)
+    def delete_named(named_ids):  # the dashboard's bulk delete (``umbra_hunter/web_routers/sessions.py``)
         outcome = store.sessions.delete_many(named_ids, skip_guarded=True, include_compression_chain=True,
                                              media_root=media_root)
         unique = list(dict.fromkeys(named_ids))
