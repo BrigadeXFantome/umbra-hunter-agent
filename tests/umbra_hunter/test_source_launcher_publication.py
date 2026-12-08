@@ -17,6 +17,8 @@ from pm.environments import install_state_dir, site_packages
 ROOT = Path(__file__).resolve().parents[2]
 BOOT_FILES = (
     "umbra_hunter_bootstrap.py", "umbra_hunter_constants.py", "umbra_hunter/__init__.py", "umbra_hunter/_launchers.py",
+    "run_agent.py",
+    "umbra_hunter/compat/__init__.py", "umbra_hunter/compat/finder.py", "umbra_hunter/compat/moves.py",
     "hermes_agent/__init__.py", "hermes_agent/compat/__init__.py", "hermes_agent/compat/finder.py",
     "hermes_agent/compat/moves.py",
     "pm/environments.py", "pm/filesystem.py", "pm/paths.py", "umbra_hunter/runtime_state.py",
@@ -35,6 +37,8 @@ def fixture_tree(tmp_path, monkeypatch):
         shutil.copy2(ROOT / relative, destination)
     (repo / "acp_adapter").mkdir()
     (repo / "acp_adapter" / "__init__.py").write_text("", encoding="utf-8")
+    (repo / "agent").mkdir()
+    (repo / "agent" / "__init__.py").write_text("", encoding="utf-8")
     entry = (
         "import json, os, sys\n"
         "def main():\n"
@@ -44,7 +48,11 @@ def fixture_tree(tmp_path, monkeypatch):
         "    return 7\n"
         "if __name__ == '__main__':\n    sys.exit(main())\n"
     )
-    for path in (repo / "umbra_hunter/main.py", repo / "acp_adapter/entry.py"):
+    for path in (
+        repo / "umbra_hunter/main.py",
+        repo / "acp_adapter/entry.py",
+        repo / "agent/legacy_cli.py",
+    ):
         path.write_text(entry, encoding="utf-8")
     # Windows resolves its default under LOCALAPPDATA, not HOME.
     if os.name == "nt":
@@ -86,7 +94,10 @@ def test_source_launchers_boot_selected_generation_from_custom_home(tmp_path, mo
     out = tmp_path / "commands"
     out.mkdir()
     # No repo/venv or console script exists. PM selection lives outside the checkout.
-    launchers = [Path(p) for p in _launchers.ensure_install_launchers(repo, out)]
+    launchers = [
+        Path(p) for p in _launchers.ensure_install_launchers(repo, out)
+        if Path(p).name not in ("hermes-agent", "umbra-hunter-agent")
+    ]
     assert len(launchers) == len(_launchers.ENTRY_POINTS)
     if form == "shell":
         shell_out = tmp_path / "shell-commands"
@@ -160,7 +171,10 @@ def test_profile_publication_preserves_shared_launcher_default_home(tmp_path, mo
     out = tmp_path / ".local" / "bin"
     if publisher == "cmd":
         without_distlib(monkeypatch)
-    launchers = [Path(p) for p in _launchers.ensure_install_launchers(repo, out)]
+    launchers = [
+        Path(p) for p in _launchers.ensure_install_launchers(repo, out)
+        if Path(p).name not in ("hermes-agent", "umbra-hunter-agent")
+    ]
     assert len(launchers) == len(_launchers.ENTRY_POINTS)
     if publisher == "cmd":
         assert all(launcher.suffix == ".cmd" for launcher in launchers)
@@ -271,8 +285,13 @@ def test_boot_migrates_legacy_conveniences_to_selected_runtime(tmp_path, monkeyp
 
     result = _launchers.expose_cli()
     assert result["ok"], result
-    assert set(result["written"]) == {"hermes", "hermes-acp", "umbra-hunter"}
-    for name in ("hermes", "hermes-acp", "umbra-hunter"):
+    assert set(result["written"]) == {
+        "hermes", "hermes-acp", "umbra-hunter",
+        "umbra-hunter-acp", "umbra-hunter-agent",
+    }
+    for name in (
+        "hermes", "hermes-acp", "umbra-hunter", "umbra-hunter-acp",
+    ):
         run = subprocess.run([str(out / name), "quoted argument"], cwd=tmp_path,
                              capture_output=True, text=True, timeout=30, encoding="utf-8", check=False)
         assert run.returncode == 7, run.stderr

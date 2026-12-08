@@ -21,7 +21,12 @@ def _is_windows() -> bool:
 #: managed binary dir (the default Umbra Hunter root's ``bin``, next to uv.exe)
 #: on the user PATH. Keep in lockstep with WINDOWS_BIN_LAUNCHERS in
 #: umbra_hunter/_launchers.py and scripts/install.ps1.
-_WINDOWS_BIN_LAUNCHERS = ("hermes", "umbra-hunter", "hermes-acp")
+_WINDOWS_BIN_LAUNCHERS = (
+    "hermes",
+    "umbra-hunter",
+    "hermes-acp",
+    "umbra-hunter-acp",
+)
 
 
 def _normalize_windows_path(value) -> str:

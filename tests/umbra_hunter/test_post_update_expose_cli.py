@@ -338,8 +338,15 @@ class TestExposeCli:
         home, root = fake_install
         result = _launchers.expose_cli()
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["hermes", "hermes-acp", "hermes-agent", "umbra-hunter"]
-        for name in ("hermes", "umbra-hunter", "hermes-agent", "hermes-acp"):
+        assert set(result["written"]) == {
+            "hermes", "hermes-acp", "umbra-hunter",
+            "umbra-hunter-acp", "umbra-hunter-agent",
+            "hermes-agent",
+        }
+        for name in (
+            "hermes", "umbra-hunter", "hermes-agent", "umbra-hunter-agent",
+            "hermes-acp", "umbra-hunter-acp",
+        ):
             wrapper = home / ".local" / "bin" / name
             body = wrapper.read_text(encoding="utf-8-sig")
             assert str(root) in body
@@ -360,7 +367,11 @@ class TestExposeCli:
         assert (wrapper_dir / "hermes").read_text(encoding="utf-8-sig") == foreign
         assert "hermes" not in result["written"]
         # The other two had no file at all — those ARE written.
-        assert sorted(result["written"]) == ["hermes-acp", "hermes-agent", "umbra-hunter"]
+        assert set(result["written"]) == {
+            "hermes-acp", "umbra-hunter",
+            "umbra-hunter-acp", "umbra-hunter-agent",
+            "hermes-agent",
+        }
 
     @posix_only
     def test_config_gate_disables(self, fake_install, monkeypatch):
@@ -393,7 +404,10 @@ class TestExposeCli:
         (payload / "bin").mkdir(parents=True)
         (payload / "repo").mkdir()
         _write_bundled_stamp(payload / "repo")
-        for name in ("hermes", "umbra-hunter", "hermes-agent", "hermes-acp"):
+        for name in (
+            "hermes", "umbra-hunter", "hermes-agent", "umbra-hunter-agent",
+            "hermes-acp", "umbra-hunter-acp",
+        ):
             (payload / "bin" / name).write_text("\x7fELF fake shim\n", encoding="utf-8")
         monkeypatch.setenv("HERMES_INSTALL_ROOT", str(payload / "repo"))
         if not create:
@@ -455,7 +469,10 @@ def test_direct_packaged_cli_exposes_shims_before_electron(tmp_path):
     bin_dir = payload / "bin"
     bin_dir.mkdir()
     code = f"import sys; sys.path.insert(0, {str(Path(__file__).resolve().parents[2])!r}); from umbra_hunter.main import main; main()"
-    for name in ("hermes", "umbra-hunter", "hermes-agent", "hermes-acp"):
+    for name in (
+        "hermes", "umbra-hunter", "hermes-agent", "umbra-hunter-agent",
+        "hermes-acp", "umbra-hunter-acp",
+    ):
         shim = bin_dir / name
         shim.write_text(f'#!/bin/sh\nexec {shlex.join([sys.executable, "-I", "-c", code])} "$@"\n', encoding="utf-8")
         shim.chmod(0o755)
@@ -467,7 +484,10 @@ def test_direct_packaged_cli_exposes_shims_before_electron(tmp_path):
     result = subprocess.run([str(bin_dir / "hermes"), "--help"], env=env,
                             capture_output=True, text=True, timeout=30, encoding="utf-8", check=False)
     assert result.returncode == 0, result.stderr
-    for name in ("hermes", "umbra-hunter", "hermes-agent", "hermes-acp"):
+    for name in (
+        "hermes", "umbra-hunter", "hermes-agent", "umbra-hunter-agent",
+        "hermes-acp", "umbra-hunter-acp",
+    ):
         assert (home / ".local/bin" / name).is_symlink()
         assert (home / ".local/bin" / name).resolve() == bin_dir / name
 
@@ -485,7 +505,10 @@ class TestSymlinkSealedLaunchers:
         monkeypatch.setattr(Path, "home", staticmethod(lambda: home))
         payload_bin = tmp_path / "Hermes.app" / "Contents" / "Resources" / "agent-payload" / "bin"
         payload_bin.mkdir(parents=True)
-        for name in ("hermes", "umbra-hunter", "hermes-agent", "hermes-acp"):
+        for name in (
+            "hermes", "umbra-hunter", "hermes-agent", "umbra-hunter-agent",
+            "hermes-acp", "umbra-hunter-acp",
+        ):
             (payload_bin / name).write_text("fake mach-o shim\n", encoding="utf-8")
         return home, payload_bin
 
@@ -493,8 +516,14 @@ class TestSymlinkSealedLaunchers:
         home, payload_bin = payload
         result = _launchers._symlink_sealed_launchers(payload_bin)
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["hermes", "hermes-acp", "hermes-agent", "umbra-hunter"]
-        for name in ("hermes", "umbra-hunter", "hermes-agent", "hermes-acp"):
+        assert sorted(result["written"]) == [
+            "hermes", "hermes-acp", "hermes-agent", "umbra-hunter",
+            "umbra-hunter-acp", "umbra-hunter-agent",
+        ]
+        for name in (
+            "hermes", "umbra-hunter", "hermes-agent", "umbra-hunter-agent",
+            "hermes-acp", "umbra-hunter-acp",
+        ):
             link = home / ".local" / "bin" / name
             assert link.is_symlink()
             assert os.readlink(link) == str(payload_bin / name)
@@ -530,4 +559,6 @@ class TestSymlinkSealedLaunchers:
         result = _launchers._symlink_sealed_launchers(payload_bin)
         assert (link_dir / "hermes").read_text(encoding="utf-8-sig") == "#!/bin/sh\n# pipx launcher\n"
         assert os.readlink(link_dir / "hermes-agent") == str(other)
-        assert sorted(result["written"]) == ["hermes-acp", "umbra-hunter"]
+        assert set(result["written"]) == {
+            "hermes-acp", "umbra-hunter", "umbra-hunter-acp", "umbra-hunter-agent",
+        }

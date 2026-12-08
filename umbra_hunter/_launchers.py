@@ -131,7 +131,17 @@ def publishes_service_launcher(repo_root: Path) -> bool:
 
 #: Launcher command names — keep in lockstep with scripts/install.ps1
 #: Publish-UserCommand and umbra_hunter/_install_repair.py.
-WINDOWS_BIN_LAUNCHERS = ("hermes", "umbra-hunter", "hermes-acp")
+WINDOWS_BIN_LAUNCHERS = (
+    "hermes",
+    "umbra-hunter",
+    "hermes-acp",
+    "umbra-hunter-acp",
+)
+CONVENIENCE_LAUNCHERS = (
+    *WINDOWS_BIN_LAUNCHERS,
+    "hermes-agent",
+    "umbra-hunter-agent",
+)
 
 #: command name -> (entry module, callable) — mirrors pyproject.toml
 #: [project.scripts].
@@ -139,6 +149,7 @@ ENTRY_POINTS = {
     "hermes": ("umbra_hunter.main", "main"),
     "umbra-hunter": ("umbra_hunter.main", "main"),
     "hermes-acp": ("acp_adapter.entry", "main"),
+    "umbra-hunter-acp": ("acp_adapter.entry", "main"),
 }
 
 
@@ -614,7 +625,8 @@ def _publish_conveniences(root: Path, out_dir: Path, names, *, create: bool = Tr
             continue
         before = target.lstat().st_mtime_ns if target.exists() or target.is_symlink() else None
         command = ([str(root / ".hermes/bin/hermes"), "--run-module", "run_agent"]
-                   if name == "hermes-agent" else [str(root / ".hermes/bin" / name)])
+                   if name in ("hermes-agent", "umbra-hunter-agent")
+                   else [str(root / ".hermes/bin" / name)])
         if _write_shell(target, command) is None:
             raise OSError(f"could not publish launcher {target}")
         published[target] = before != target.lstat().st_mtime_ns
@@ -956,7 +968,7 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
                 dirs.append(directory)
         written = []
         for directory in dirs:
-            published = _publish_conveniences(root, directory, (*WINDOWS_BIN_LAUNCHERS, "hermes-agent"), create=create)
+            published = _publish_conveniences(root, directory, CONVENIENCE_LAUNCHERS, create=create)
             written.extend(path.name for path, changed in published.items() if changed)
         return {"ok": True, "written": written}
     except OSError as exc:
@@ -1120,7 +1132,7 @@ def _expose_windows_user_bin(root: Path, *, create: bool) -> dict:
     try:
         if not create:
             # Bootstrap: repair only commands we already own, enable nothing new.
-            published = _publish_conveniences(root, directory, WINDOWS_BIN_LAUNCHERS, create=False)
+            published = _publish_conveniences(root, directory, CONVENIENCE_LAUNCHERS, create=False)
             return {"ok": True, "written": [path.name for path, changed in published.items() if changed]}
         if not _is_home_checkout(root, store_root(root)) and (
                 other := _launcher_of_another_checkout(directory, root)) is not None:
@@ -1153,7 +1165,7 @@ def _is_bundled_payload(root: Path) -> bool:
 
 
 def _symlink_sealed_launchers(payload_bin) -> dict:
-    """Link ~/.local/bin/{hermes,umbra-hunter,hermes-agent,hermes-acp} at a sealed
+    """Link the Umbra Hunter and Hermes transition commands at a sealed
     bundle's own prebuilt shims (macOS only).
 
     Symlinks, not copies: the shims are signed as part of the app bundle,
@@ -1171,7 +1183,14 @@ def _symlink_sealed_launchers(payload_bin) -> dict:
     written: list[str] = []
     try:
         link_dir.mkdir(parents=True, exist_ok=True)
-        for name in ("hermes", "umbra-hunter", "hermes-agent", "hermes-acp"):
+        for name in (
+            "hermes",
+            "umbra-hunter",
+            "hermes-agent",
+            "umbra-hunter-agent",
+            "hermes-acp",
+            "umbra-hunter-acp",
+        ):
             source = payload_bin / name
             if not source.is_file():
                 continue

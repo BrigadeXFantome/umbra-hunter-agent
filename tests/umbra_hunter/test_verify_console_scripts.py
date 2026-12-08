@@ -23,6 +23,8 @@ def temp_pyproject(tmp_path, monkeypatch):
         [project.scripts]
         hermes = "umbra_hunter.main:main"
         umbra-hunter = "umbra_hunter.main:main"
+        umbra-hunter-agent = "agent.legacy_cli:main"
+        umbra-hunter-acp = "acp_adapter.entry:main"
         hermes-agent = "run_agent:main"
         hermes-acp = "acp_adapter.entry:main"
     """
@@ -49,5 +51,12 @@ class TestHermesExeShims:
     ):
         names = {path.name for path in main_install_repair._hermes_exe_shims(fake_scripts_dir)}
 
-        assert {"hermes.exe", "umbra-hunter.exe", "hermes-agent.exe", "hermes-acp.exe"} <= names
+        assert {
+            "hermes.exe",
+            "umbra-hunter.exe",
+            "umbra-hunter-agent.exe",
+            "umbra-hunter-acp.exe",
+            "hermes-agent.exe",
+            "hermes-acp.exe",
+        } <= names
         assert "hermes-gateway.exe" in names
