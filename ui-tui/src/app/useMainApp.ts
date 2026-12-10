@@ -1,3 +1,4 @@
+import { useStore } from '@nanostores/react'
 import {
   forceRedraw,
   type ScrollBoxHandle,
@@ -7,9 +8,9 @@ import {
   useSelection,
   useStdout,
   useTerminalTitle
-} from '@hermes/ink'
-import { sharedControlParams } from '@hermes/shared/gateway-canonical'
-import type { SessionControlSnapshot } from '@hermes/shared/gateway-events'
+} from '@umbra-hunter/ink'
+import { sharedControlParams } from '@umbra-hunter/shared/gateway-canonical'
+import type { SessionControlSnapshot } from '@umbra-hunter/shared/gateway-events'
 import type {
   AnyGatewayEvent,
   ClarifyLockResponse,
@@ -19,9 +20,8 @@ import type {
   SharedControlRespondResponse,
   SubagentListResponse,
   TerminalResizeResponse
-} from '@hermes/shared/gateway-types'
-import { JSON_RPC_METHOD_NOT_FOUND, type ServerRequest } from '@hermes/shared/json-rpc-channel'
-import { useStore } from '@nanostores/react'
+} from '@umbra-hunter/shared/gateway-types'
+import { JSON_RPC_METHOD_NOT_FOUND, type ServerRequest } from '@umbra-hunter/shared/json-rpc-channel'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { DASHBOARD_TUI_MODE, NATIVE_MODE, STARTUP_RESUME_ID } from '../config/env.js'

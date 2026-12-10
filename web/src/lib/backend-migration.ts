@@ -4,7 +4,7 @@
  * non-technical reader and reads one status poll into one of the card's phases.
  *
  * The poll reading follows the same route contract as Desktop's Web Access banner; both copies are
- * meant to move into @hermes/shared together.
+ * meant to move into @umbra-hunter/shared together.
  *
  * The click may come from the old dashboard, which the move stops: after the swap the SAME address is
  * answered by the gateway (same routes, different sign-in cookies), so the status poll answers 401

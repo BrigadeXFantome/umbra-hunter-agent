@@ -104,7 +104,7 @@ test +args:
 test-all:
     scripts/run_tests.sh
 
-# Run every JS workspace's tests (builds @hermes/ink first, as the TUI's check does)
+# Run every JS workspace's tests (builds @umbra-hunter/ink first, as the TUI's check does)
 [group('test')]
 test-js:
     pnpm --dir ui-tui run build:ink

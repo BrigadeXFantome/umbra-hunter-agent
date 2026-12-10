@@ -355,11 +355,11 @@ Current color overrides:
 
 ```text
 ui-tui/
-  packages/hermes-ink/   forked Ink renderer (local dep)
+  packages/umbra-hunter-ink/   forked Ink renderer (local dep)
   src/
     entry.tsx            TTY gate + render()
     app.tsx              top-level Ink tree, composes src/app/*
-    gatewayClient.ts     Ink's wiring of @hermes/shared/gateway-client (bootstrap, env, i18n)
+    gatewayClient.ts     Ink's wiring of @umbra-hunter/shared/gateway-client (bootstrap, env, i18n)
     launchOptions.ts     `hermes --tui` launch env as session.create options
     localGatewayBootstrap.ts  runs scripts/gateway_bootstrap.py for the URL + ticket
     theme.ts             theme colors and skin merge
@@ -497,7 +497,7 @@ ui-tui/
       paste.ts                   bracketed paste snippet token regex
 
     types/
-      hermes-ink.d.ts            type declarations for @hermes/ink
+      umbra-hunter-ink.d.ts            type declarations for @umbra-hunter/ink
 
     __tests__/                   vitest suite
 ```

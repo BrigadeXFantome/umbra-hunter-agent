@@ -1,5 +1,5 @@
-import { useStdout } from '@hermes/ink'
 import { useStore } from '@nanostores/react'
+import { useStdout } from '@umbra-hunter/ink'
 
 import { GatewayProvider } from './app/gatewayContext.js'
 import { $uiState } from './app/uiStore.js'

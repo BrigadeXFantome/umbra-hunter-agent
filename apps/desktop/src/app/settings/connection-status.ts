@@ -1,4 +1,4 @@
-import type { ConnectionState } from '@hermes/shared'
+import type { ConnectionState } from '@umbra-hunter/shared'
 
 import type { DesktopAgentRoster, DesktopRegistryConnection } from '@/global'
 

@@ -35,7 +35,7 @@
  * (iframe/worker + CSP + capability gating) before it can land.
  */
 
-import { INSTALL_ORIGIN, PACKAGE_MARKER } from '@hermes/shared'
+import { INSTALL_ORIGIN, PACKAGE_MARKER } from '@umbra-hunter/shared'
 import { atom } from 'nanostores'
 
 import { isReadFileErrorResult } from '@/lib/desktop-fs'

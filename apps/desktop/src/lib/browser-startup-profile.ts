@@ -1,4 +1,4 @@
-import { PROFILE_ID_ARG_RE } from '@hermes/shared/profile-id'
+import { PROFILE_ID_ARG_RE } from '@umbra-hunter/shared/profile-id'
 
 import type { DesktopProfileRoute } from '@/global'
 

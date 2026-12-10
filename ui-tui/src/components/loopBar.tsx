@@ -1,5 +1,5 @@
-import { stringWidth, Text } from '@hermes/ink'
 import { useStore } from '@nanostores/react'
+import { stringWidth, Text } from '@umbra-hunter/ink'
 
 import { type LoopLine, useLoopLine } from '../app/loopStatus.js'
 import { $uiState } from '../app/uiStore.js'

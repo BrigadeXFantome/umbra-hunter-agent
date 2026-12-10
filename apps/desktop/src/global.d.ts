@@ -1,6 +1,6 @@
-import type { GatewayWsUrlResult } from '@hermes/shared'
-import type { HermesSkin } from '@hermes/shared/skin'
-import type { TranslucencyState } from '@hermes/shared/translucency'
+import type { GatewayWsUrlResult } from '@umbra-hunter/shared'
+import type { HermesSkin } from '@umbra-hunter/shared/skin'
+import type { TranslucencyState } from '@umbra-hunter/shared/translucency'
 
 import type { ChallengeOutcome } from '../electron/challenge-window'
 import type { ScreenshotApi } from '../electron/command-screenshot-types'

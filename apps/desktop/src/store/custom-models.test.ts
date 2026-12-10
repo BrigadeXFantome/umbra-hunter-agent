@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { ModelOptionProvider } from '@hermes/shared'
+import type { ModelOptionProvider } from '@umbra-hunter/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {

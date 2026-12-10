@@ -1,6 +1,6 @@
-import { Box, useStdout } from '@hermes/ink'
-import type { ImageRenderResult } from '@hermes/shared/gateway-events'
 import { useStore } from '@nanostores/react'
+import { Box, useStdout } from '@umbra-hunter/ink'
+import type { ImageRenderResult } from '@umbra-hunter/shared/gateway-events'
 import { memo, useEffect, useState } from 'react'
 
 import { useGateway } from '../app/gatewayContext.js'

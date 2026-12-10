@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 
-import { renderSync, Text } from '@hermes/ink'
-import { canonicalEvent } from '@hermes/shared/gateway-canonical'
 import { useStore } from '@nanostores/react'
+import { renderSync, Text } from '@umbra-hunter/ink'
+import { canonicalEvent } from '@umbra-hunter/shared/gateway-canonical'
 import React from 'react'
 import { expect, it, vi } from 'vitest'
 

@@ -1,4 +1,4 @@
-import { randomUuid, SLASH_COMMAND_RE } from '@hermes/shared'
+import { randomUuid, SLASH_COMMAND_RE } from '@umbra-hunter/shared'
 import { atom } from 'nanostores'
 
 import {

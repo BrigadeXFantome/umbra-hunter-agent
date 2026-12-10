@@ -1,4 +1,4 @@
-import { randomUuid } from '@hermes/shared'
+import { randomUuid } from '@umbra-hunter/shared'
 import { atom } from 'nanostores'
 
 import { type CronOwnerScope, deleteCronJob, pauseCronJob, resumeCronJob } from '@/hermes'

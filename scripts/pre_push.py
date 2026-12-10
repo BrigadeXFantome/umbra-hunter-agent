@@ -104,12 +104,12 @@ class WorkspaceSpec:
     dependents: tuple[str, ...] = ()
 
 
-# Longest root prefix first so ui-tui/packages/hermes-ink matches before ui-tui.
+# Longest root prefix first so ui-tui/packages/umbra-hunter-ink matches before ui-tui.
 # Package typecheck commands stay owned by each workspace's package.json (`pnpm run typecheck`).
 WORKSPACES: tuple[WorkspaceSpec, ...] = (
     WorkspaceSpec(
-        name="hermes-ink",
-        root="ui-tui/packages/hermes-ink",
+        name="umbra-hunter-ink",
+        root="ui-tui/packages/umbra-hunter-ink",
         lint_roots=("src/",),
         diff_scoped_oxlint=False,
         dependents=("ui-tui",),
@@ -759,7 +759,7 @@ def _mirror_nm_entry(entry: Path, dest: Path, repo_resolved: Path, repo_nm: Path
     if dest.exists() or _is_link(dest):
         return
     resolved = entry.resolve()
-    # Workspace links (including Windows directory junctions, e.g. @hermes/shared -> apps/shared)
+    # Workspace links (including Windows directory junctions, e.g. @umbra-hunter/shared -> apps/shared)
     # must point into the snapshot tree so typecheck evaluates the pushed commit's code.
     if _is_link(entry):
         try:

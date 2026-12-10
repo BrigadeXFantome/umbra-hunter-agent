@@ -1,4 +1,4 @@
-import { isGatewayReauthRequired, LOCAL_CONNECTION_ID, reconnectBackoffDelayMs } from '@hermes/shared'
+import { isGatewayReauthRequired, LOCAL_CONNECTION_ID, reconnectBackoffDelayMs } from '@umbra-hunter/shared'
 
 import type { HermesConnection } from '@/global'
 import {

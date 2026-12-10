@@ -16,7 +16,7 @@
  * itself here as the delegate so tile UI stays dependency-light.
  */
 
-import { backendScopeKey, type GatewayEvent, LOCAL_CONNECTION_ID, registryBackendScopeKey } from '@hermes/shared'
+import { backendScopeKey, type GatewayEvent, LOCAL_CONNECTION_ID, registryBackendScopeKey } from '@umbra-hunter/shared'
 import { atom, computed } from 'nanostores'
 
 import { ambientOwnerConnectionId, setSessionOwnerResolver } from '@/api/client'

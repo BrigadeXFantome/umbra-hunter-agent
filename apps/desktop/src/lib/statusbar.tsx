@@ -1,4 +1,4 @@
-import { compactNumber, promptCacheLive, promptCacheNextChangeMs, promptCacheTimeLeft } from '@hermes/shared'
+import { compactNumber, promptCacheLive, promptCacheNextChangeMs, promptCacheTimeLeft } from '@umbra-hunter/shared'
 import { useEffect, useState } from 'react'
 
 import { StableText } from '@/components/chat/stable-text'

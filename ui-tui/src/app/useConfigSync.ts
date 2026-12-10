@@ -1,5 +1,5 @@
-import type { MouseTrackingMode } from '@hermes/ink'
-import type { ConfigFullResponse, ConfigMtimeResponse, ReloadMcpResponse } from '@hermes/shared/gateway-types'
+import type { MouseTrackingMode } from '@umbra-hunter/ink'
+import type { ConfigFullResponse, ConfigMtimeResponse, ReloadMcpResponse } from '@umbra-hunter/shared/gateway-types'
 import { useEffect, useRef } from 'react'
 
 import { resolveDetailsMode, resolveSections } from '../domain/details.js'

@@ -1,8 +1,8 @@
 import { PassThrough } from 'stream'
 
-import { renderSync } from '@hermes/ink'
-import { canonicalResult } from '@hermes/shared/gateway-canonical'
-import type { SessionInfo } from '@hermes/shared/gateway-types'
+import { renderSync } from '@umbra-hunter/ink'
+import { canonicalResult } from '@umbra-hunter/shared/gateway-canonical'
+import type { SessionInfo } from '@umbra-hunter/shared/gateway-types'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
 

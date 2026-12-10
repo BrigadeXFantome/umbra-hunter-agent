@@ -1,4 +1,4 @@
-import type { SetupBeat } from '@hermes/shared'
+import type { SetupBeat } from '@umbra-hunter/shared'
 
 import {
   hasLivePreviewSurface,

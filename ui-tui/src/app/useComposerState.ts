@@ -3,13 +3,13 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { useStdin, withInkSuspended } from '@hermes/ink'
+import { useStore } from '@nanostores/react'
+import { useStdin, withInkSuspended } from '@umbra-hunter/ink'
 import type {
   ClipboardPasteResponse,
   ImageAttachResponse,
   InputDetectDropResponse
-} from '@hermes/shared/gateway-types'
-import { useStore } from '@nanostores/react'
+} from '@umbra-hunter/shared/gateway-types'
 import { useCallback, useMemo, useRef, useState } from 'react'
 
 import type { PasteEvent } from '../components/textInput.js'

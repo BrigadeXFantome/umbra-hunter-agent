@@ -1,9 +1,9 @@
 import { execFile } from 'child_process'
 
-import { forceRedraw, onTerminalBackground, onTerminalForeground } from '@hermes/ink'
-import { stripAnsi } from '@hermes/shared/ansi'
-import { relativeLuminance } from '@hermes/shared/color'
-import type { MessageDeltaPayload, SubagentStatus, Usage } from '@hermes/shared/gateway-events'
+import { forceRedraw, onTerminalBackground, onTerminalForeground } from '@umbra-hunter/ink'
+import { stripAnsi } from '@umbra-hunter/shared/ansi'
+import { relativeLuminance } from '@umbra-hunter/shared/color'
+import type { MessageDeltaPayload, SubagentStatus, Usage } from '@umbra-hunter/shared/gateway-events'
 import type {
   AnyGatewayEvent,
   ConfigFullResponse,
@@ -11,8 +11,8 @@ import type {
   GatewaySkin,
   SessionInfo,
   SessionMostRecentResponse
-} from '@hermes/shared/gateway-types'
-import type { UsageLimit } from '@hermes/shared/plan-usage'
+} from '@umbra-hunter/shared/gateway-types'
+import type { UsageLimit } from '@umbra-hunter/shared/plan-usage'
 
 import { STARTUP_IMAGE, STARTUP_QUERY } from '../config/env.js'
 import { STREAM_BATCH_MS } from '../config/timing.js'

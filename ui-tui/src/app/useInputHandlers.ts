@@ -1,8 +1,8 @@
-import { forceRedraw, type Key, useInput } from '@hermes/ink'
-import { sharedControlParams } from '@hermes/shared/gateway-canonical'
-import type { ConfigSetResponse, SharedControlRespondResponse, VoiceRecordResponse } from '@hermes/shared/gateway-types'
-import { applyCompletion } from '@hermes/shared/slash-input'
 import { useStore } from '@nanostores/react'
+import { forceRedraw, type Key, useInput } from '@umbra-hunter/ink'
+import { sharedControlParams } from '@umbra-hunter/shared/gateway-canonical'
+import type { ConfigSetResponse, SharedControlRespondResponse, VoiceRecordResponse } from '@umbra-hunter/shared/gateway-types'
+import { applyCompletion } from '@umbra-hunter/shared/slash-input'
 import { useEffect, useRef } from 'react'
 
 import { DASHBOARD_TUI_MODE, NATIVE_MODE } from '../config/env.js'

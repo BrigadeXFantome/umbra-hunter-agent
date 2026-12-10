@@ -1,7 +1,7 @@
-import { Box, Text, useInput, useStdout } from '@hermes/ink'
-import { fuzzyRank } from '@hermes/shared/fuzzy'
-import type { ModelOptionProvider, ModelOptionsResult } from '@hermes/shared/gateway-events'
-import { modelSearchText } from '@hermes/shared/model-search-text'
+import { Box, Text, useInput, useStdout } from '@umbra-hunter/ink'
+import { fuzzyRank } from '@umbra-hunter/shared/fuzzy'
+import type { ModelOptionProvider, ModelOptionsResult } from '@umbra-hunter/shared/gateway-events'
+import { modelSearchText } from '@umbra-hunter/shared/model-search-text'
 import {
   formatUsageMultiplier,
   planBlocks,
@@ -9,10 +9,10 @@ import {
   sectionAt,
   usageBasis,
   usageChip
-} from '@hermes/shared/plan-usage'
-import { providerDisplayNames } from '@hermes/shared/provider-names'
-import { REASONING_EFFORTS } from '@hermes/shared/reasoning-effort'
-import { TUI_SESSION_MODEL_FLAG } from '@hermes/shared/slash-input'
+} from '@umbra-hunter/shared/plan-usage'
+import { providerDisplayNames } from '@umbra-hunter/shared/provider-names'
+import { REASONING_EFFORTS } from '@umbra-hunter/shared/reasoning-effort'
+import { TUI_SESSION_MODEL_FLAG } from '@umbra-hunter/shared/slash-input'
 import { useEffect, useMemo, useState } from 'react'
 
 import type { GatewayClient } from '../gatewayClient.js'
@@ -560,7 +560,7 @@ export function ModelPicker({
     }
 
     // Persist-global toggle moved to Ctrl+G so 'g' can be typed into the
-    // filter. With Ctrl held, @hermes/ink reports `ch` as the key name ('g'),
+    // filter. With Ctrl held, @umbra-hunter/ink reports `ch` as the key name ('g'),
     // not the raw control byte (see input-event.ts: input = ctrl ? name : seq).
     if (allowPersistGlobal && key.ctrl && ch === 'g') {
       setPersistGlobal(v => !v)

@@ -1,4 +1,4 @@
-import { fileUrlToNativePath } from '@hermes/shared'
+import { fileUrlToNativePath } from '@umbra-hunter/shared'
 
 import { mediaTagValues } from '@/lib/chat-messages/parts'
 import {

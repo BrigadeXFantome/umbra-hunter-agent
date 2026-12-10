@@ -1,5 +1,5 @@
-import { JsonRpcGatewayError } from '@hermes/shared/json-rpc-channel'
-import { TUI_SESSION_MODEL_FLAG } from '@hermes/shared/slash-input'
+import { JsonRpcGatewayError } from '@umbra-hunter/shared/json-rpc-channel'
+import { TUI_SESSION_MODEL_FLAG } from '@umbra-hunter/shared/slash-input'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import SLASH_EXEC from '../../../apps/shared/src/slash-exec-verdicts.json' with { type: 'json' }

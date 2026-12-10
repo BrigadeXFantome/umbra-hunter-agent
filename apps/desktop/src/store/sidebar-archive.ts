@@ -1,4 +1,4 @@
-import { backendScopeKey } from '@hermes/shared'
+import { backendScopeKey } from '@umbra-hunter/shared'
 import { atom, computed } from 'nanostores'
 
 import { $apiRequestScope } from '@/api/client'

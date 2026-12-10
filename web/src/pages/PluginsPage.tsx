@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "reac
 import { ExternalLink, RefreshCw, Trash2, Eye, EyeOff } from "lucide-react";
 import type { Translations } from "@/i18n/types";
 import { Link } from "react-router";
-import { externalUrlTarget } from "@hermes/shared";
+import { externalUrlTarget } from "@umbra-hunter/shared";
 import { api } from "@/lib/api";
 import { runDashboardPluginUpdate } from "@/lib/plugin-update";
 import { InstalledPluginsHeader } from "@/pages/PluginsPage_updateAll";

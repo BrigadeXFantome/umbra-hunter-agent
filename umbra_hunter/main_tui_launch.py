@@ -205,12 +205,12 @@ def _make_tui_argv(tui_dir: Path, tui_dev: bool, notices: Optional[list] = None)
             notices.append(notice)
         return [_tui_node_bin("node"), "--expose-gc", str(previous)], tui_dir
     if tui_dev:
-        # tsx imports @hermes/ink's built exports; the production bundle instead
+        # tsx imports @umbra-hunter/ink's built exports; the production bundle instead
         # compiles its source directly through scripts/build/tui.mjs.
         pnpm = shutil.which("pnpm", path=env["PATH"])
         if pnpm is None:
             raise RuntimeError("pnpm not found on PATH")
-        subprocess.run([pnpm, "run", "build"], cwd=tui_dir / "packages/hermes-ink", env=env, check=True, timeout=600)
+        subprocess.run([pnpm, "run", "build"], cwd=tui_dir / "packages/umbra-hunter-ink", env=env, check=True, timeout=600)
         tsx = tui_dir / "node_modules/.bin/tsx"
         return ([str(tsx), "src/entry.tsx"] if tsx.exists() else [pnpm, "start"]), tui_dir
 
@@ -439,7 +439,7 @@ def _launch_tui(
     except Exception:
         logger.debug("Failed to apply terminal config bridge for TUI launch", exc_info=True)
     active_session_fd, active_session_file = tempfile.mkstemp(
-        prefix="hermes-tui-active-session-", suffix=".json")
+        prefix="umbra-hunter-tui-active-session-", suffix=".json")
     os.close(active_session_fd)
     env["HERMES_TUI_ACTIVE_SESSION_FILE"] = active_session_file
     env.setdefault("NODE_ENV", "development" if tui_dev else "production")

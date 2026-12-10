@@ -1,5 +1,5 @@
-import type { ScrollBoxHandle } from '@hermes/ink'
 import { useStore } from '@nanostores/react'
+import type { ScrollBoxHandle } from '@umbra-hunter/ink'
 import { type RefObject, useEffect, useRef } from 'react'
 
 import { $backtrackPrime, $pendingRewind } from '../app/backtrackStore.js'

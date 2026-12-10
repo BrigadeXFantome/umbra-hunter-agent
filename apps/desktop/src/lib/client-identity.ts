@@ -1,4 +1,4 @@
-import type { CanonicalClientIdentity } from '@hermes/shared'
+import type { CanonicalClientIdentity } from '@umbra-hunter/shared'
 
 import { isBrowserHostedDesktop } from '@/lib/platform'
 

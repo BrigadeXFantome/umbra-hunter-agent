@@ -1,4 +1,4 @@
-import { JsonRpcGatewayError, randomUuid } from '@hermes/shared'
+import { JsonRpcGatewayError, randomUuid } from '@umbra-hunter/shared'
 
 import { readJson, readKey, writeJson, writeKey } from '@/lib/storage'
 

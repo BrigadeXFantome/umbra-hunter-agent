@@ -72,7 +72,7 @@ fichier ni une déclaration active.
 - Python : `pyproject.toml`, `setup.py`, `uv.lock`; runtime PM séparé dans
   `pm/pyproject.toml`, `pm/uv.lock`, `pm/lock.json`.
 - JavaScript : `package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`;
-  workspaces `ui-tui`, `ui-tui/packages/hermes-ink`, `apps/shared`,
+  workspaces `ui-tui`, `ui-tui/packages/umbra-hunter-ink`, `apps/shared`,
   `apps/desktop`, `apps/bootstrap-installer`, `tests-js`, `website` et
   d'autres paquets de plugins.
 - Images : `Dockerfile`, `docker-compose.yml`,
@@ -93,7 +93,7 @@ Le dépôt contient **29 568 fichiers suivis**. `git grep -I -i -o hermes
 -- ':!*.lock'` trouve **213 335 occurrences** textuelles; le même balayage
 sans exclusion des lockfiles en trouve 213 354. Une expression ciblant les
 noms techniques (`hermes_agent`, `hermes_cli`, `hermes_platform`,
-`hermes_constants*`, `hermes-agent`, `hermes-tui`, `@hermes/*`) trouve
+`hermes_constants*`, `hermes-agent`, `umbra-hunter-tui`, `@hermes/*`) trouve
 49 980 matches. Ces volumes incluent documentation, tests, données de
 catalogue, fixtures et fichiers générés : ils ne représentent pas 213 335
 changements de code.
@@ -134,7 +134,7 @@ Répartition des occurrences (dossiers de premier niveau, non-lockfiles) :
   `[tool.hermes].update-startup-files`, `hermes_bootstrap.py` et le launcher
   `hermes` sont chargés par des chemins spécifiques lors du démarrage et de
   l'auto-update.
-- Workspace TS : `hermes-tui`, `@hermes/ink`, `@hermes/shared`, identité
+- Workspace TS : `umbra-hunter-tui`, `@umbra-hunter/ink`, `@umbra-hunter/shared`, identité
   `hermes`/`Hermes` de Desktop, références `workspace:*`, lockfile,
   builds et sorties Electron.
 - `hermes_agent/compat/MOVES` et `REQUIRED_NAMES` sont un registre de chemins
@@ -341,7 +341,7 @@ Commit : `feat: publish Umbra Hunter Python entrypoints`.
 
 ### Lot 4 — TUI, packages JS et contrat RPC
 
-Renommer `hermes-tui`, `@hermes/ink`, `@hermes/shared`, workspace imports,
+Renommer `umbra-hunter-tui`, `@umbra-hunter/ink`, `@umbra-hunter/shared`, workspace imports,
 identifiants de paquets; décider explicitement de garder
 `hermes-gateway-v1` comme protocole wire stable durant la transition. Tout
 changement de contrats passe de `tui_gateway/contracts/` au générateur, puis

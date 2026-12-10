@@ -56,7 +56,7 @@ def test_plan_checks_handles_dependents_deletions_and_package_owned_typecheck(tm
     for rel in (
         "pkg/mod.py",
         "apps/shared/src/format.ts",
-        "ui-tui/packages/hermes-ink/src/box.ts",
+        "ui-tui/packages/umbra-hunter-ink/src/box.ts",
         "apps/desktop/src/app.tsx",
         "apps/desktop/scripts/helper.mjs",
         "scripts/ci/oxlint-check.mjs",
@@ -220,13 +220,13 @@ def test_snapshot_fallback_runs_js_lane_isolated_from_dirty_or_other_checkout(tm
     base_sha = _git(repo, "rev-parse", "HEAD")
     _git(repo, "update-ref", "refs/remotes/origin/main", base_sha)
 
-    # Create mock node_modules with a workspace symlink apps/desktop/node_modules/@hermes/shared -> apps/shared.
+    # Create mock node_modules with a workspace symlink apps/desktop/node_modules/@umbra-hunter/shared -> apps/shared.
     (repo / "node_modules/oxlint/bin").mkdir(parents=True)
     (repo / "node_modules/oxlint/bin/oxlint").write_text("", encoding="utf-8")
     (repo / "apps/desktop/node_modules/@hermes").mkdir(parents=True)
     pre_push._symlink_path(
         repo / "apps/shared",
-        repo / "apps/desktop/node_modules/@hermes/shared",
+        repo / "apps/desktop/node_modules/@umbra-hunter/shared",
         is_dir=True,
     )
     (repo / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
@@ -242,7 +242,7 @@ def test_snapshot_fallback_runs_js_lane_isolated_from_dirty_or_other_checkout(tm
     feat_sha = _git(repo, "rev-parse", "HEAD")
 
     # Add an unrelated untracked file on feat-ts (dirty tree) and verify JS lane runs on snapshot
-    # without seeing the untracked file and with @hermes/shared redirected into the snapshot.
+    # without seeing the untracked file and with @umbra-hunter/shared redirected into the snapshot.
     (repo / "untracked_noise.txt").write_text("noise\n", encoding="utf-8")
 
     observed: list[tuple[str, Path, bool, Path]] = []
@@ -252,7 +252,7 @@ def test_snapshot_fallback_runs_js_lane_isolated_from_dirty_or_other_checkout(tm
         for job in jobs:
             snap_root = job.cwd if job.label.startswith("typecheck") else job.cwd.parents[1]
             untracked_visible = (snap_root / "untracked_noise.txt").exists()
-            shared_link = (snap_root / "apps/desktop/node_modules/@hermes/shared").resolve()
+            shared_link = (snap_root / "apps/desktop/node_modules/@umbra-hunter/shared").resolve()
             observed.append((job.label, snap_root, untracked_visible, shared_link))
         return 1  # Simulate TS2322 failure
 
@@ -277,8 +277,8 @@ def test_snapshot_fallback_runs_js_lane_isolated_from_dirty_or_other_checkout(tm
     snap = tmp_path / "junction-snap"
     (snap / "apps/shared").mkdir(parents=True)
     (snap / "apps/desktop/node_modules/@hermes").mkdir(parents=True)
-    dest = snap / "apps/desktop/node_modules/@hermes/shared"
-    entry = repo / "apps/desktop/node_modules/@hermes/shared"
+    dest = snap / "apps/desktop/node_modules/@umbra-hunter/shared"
+    entry = repo / "apps/desktop/node_modules/@umbra-hunter/shared"
     monkeypatch.setattr(Path, "is_symlink", lambda _self: False)
     monkeypatch.setattr(pre_push, "is_junction", lambda p: p == entry)
     pre_push._mirror_nm_entry(

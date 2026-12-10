@@ -1,5 +1,5 @@
 /* Visual self-verification tool: `pnpm run visual` renders real TUI surfaces
- * across theme x background scenes to <tmpdir>/hermes-tui-visual/tui-visual.html,
+ * across theme x background scenes to <tmpdir>/umbra-hunter-tui-visual/tui-visual.html,
  * then shot.mjs screenshots it to tui-visual.png for eyeball + agent review.
  *
  * Original note: : render real TUI surfaces with ANSI colors intact,
@@ -13,8 +13,8 @@ import { mkdirSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { PassThrough } from 'stream'
 
-import { Box, renderSync, Text } from '@hermes/ink'
-import type { SessionInfo } from '@hermes/shared/gateway-types'
+import { Box, renderSync, Text } from '@umbra-hunter/ink'
+import type { SessionInfo } from '@umbra-hunter/shared/gateway-types'
 import React, { type ReactElement } from 'react'
 
 import { GatewayProvider } from '../../src/app/gatewayContext.js'

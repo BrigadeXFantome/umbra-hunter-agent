@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import type * as HermesSdk from '@hermes/plugin-sdk'
-import { jsonRpcErrorFromFrame } from '@hermes/shared'
+import { jsonRpcErrorFromFrame } from '@umbra-hunter/shared'
 import { afterEach } from 'vitest'
 
 import type { CanonicalRoom } from './canonical-groups'

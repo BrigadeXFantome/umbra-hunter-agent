@@ -1,4 +1,4 @@
-import type { OnboardingRunStateResult } from '@hermes/shared'
+import type { OnboardingRunStateResult } from '@umbra-hunter/shared'
 import { atom, computed } from 'nanostores'
 
 import { isMissingRpcMethod, isOutOfSyncRpcParams } from '@/lib/gateway-rpc'

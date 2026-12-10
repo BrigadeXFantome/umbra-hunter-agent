@@ -1,7 +1,7 @@
-import { Box, type ScrollBoxHandle, stringWidth, Text } from '@hermes/ink'
-import { compactNumber } from '@hermes/shared/format'
-import type { Usage } from '@hermes/shared/gateway-events'
 import { useStore } from '@nanostores/react'
+import { Box, type ScrollBoxHandle, stringWidth, Text } from '@umbra-hunter/ink'
+import { compactNumber } from '@umbra-hunter/shared/format'
+import type { Usage } from '@umbra-hunter/shared/gateway-events'
 import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import unicodeSpinners from 'unicode-animations'
 

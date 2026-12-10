@@ -1,4 +1,4 @@
-import { resolveGatewayWsUrl } from '@hermes/shared'
+import { resolveGatewayWsUrl } from '@umbra-hunter/shared'
 
 import type { HermesConnection } from '@/global'
 

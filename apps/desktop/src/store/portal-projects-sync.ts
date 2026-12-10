@@ -1,4 +1,4 @@
-import { isDefinitiveSessionMutationRejection, randomUuid } from '@hermes/shared'
+import { isDefinitiveSessionMutationRejection, randomUuid } from '@umbra-hunter/shared'
 
 import {
   getSessionMutationSnapshot,

@@ -19,8 +19,8 @@ hermesNpmLib.buildPnpmPackage {
 
   installPhase = ''
     runHook preInstall
-    mkdir -p $out/lib/hermes-tui
-    cp -r "$TMPDIR/tui-product/." $out/lib/hermes-tui/
+    mkdir -p $out/lib/umbra-hunter-tui
+    cp -r "$TMPDIR/tui-product/." $out/lib/umbra-hunter-tui/
     runHook postInstall
   '';
 }

@@ -1,4 +1,5 @@
-import { Box, Text, useInput, useStdout } from '@hermes/ink'
+import { useStore } from '@nanostores/react'
+import { Box, Text, useInput, useStdout } from '@umbra-hunter/ink'
 import type {
   ConnectionOperationStatus,
   ConnectionOperationTarget,
@@ -6,9 +7,8 @@ import type {
   ConnectorAccountsResult,
   ConnectorsConnectResult,
   ConnectorsListResult
-} from '@hermes/shared/gateway-events'
-import { JsonRpcGatewayError } from '@hermes/shared/json-rpc-channel'
-import { useStore } from '@nanostores/react'
+} from '@umbra-hunter/shared/gateway-events'
+import { JsonRpcGatewayError } from '@umbra-hunter/shared/json-rpc-channel'
 import { type ReactNode, useEffect, useState } from 'react'
 
 import { $overlayState, hasPromptOpen, patchOverlayState } from '../app/overlayStore.js'

@@ -1,4 +1,4 @@
-import { sortCatalogPlugins } from '@hermes/shared'
+import { sortCatalogPlugins } from '@umbra-hunter/shared'
 
 import { memoArgs } from '@/lib/memo-args'
 

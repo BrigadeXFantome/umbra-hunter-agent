@@ -1,7 +1,7 @@
 import { PassThrough } from 'stream'
 
-import { renderSync } from '@hermes/ink'
-import { stripAnsi } from '@hermes/shared/ansi'
+import { renderSync } from '@umbra-hunter/ink'
+import { stripAnsi } from '@umbra-hunter/shared/ansi'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
 

@@ -17,7 +17,7 @@ export default defineConfig(
             {
               patterns: [
                 {
-                  group: ['@/**', '../**', '@hermes/shared', '@hermes/shared/**'],
+                  group: ['@/**', '../**', '@umbra-hunter/shared', '@umbra-hunter/shared/**'],
                   message: 'Plugins import only @hermes/plugin-sdk (and react). Missing something? Add it to the SDK.'
                 }
               ]
@@ -68,7 +68,7 @@ export default defineConfig(
             'error',
             {
               property: 'randomUUID',
-              message: 'Use randomUuid from @hermes/shared (plugins: @hermes/plugin-sdk); it works on insecure origins.'
+              message: 'Use randomUuid from @umbra-hunter/shared (plugins: @hermes/plugin-sdk); it works on insecure origins.'
             }
           ],
           'hermes-desktop/no-atom-mirrored-ref': 'error',

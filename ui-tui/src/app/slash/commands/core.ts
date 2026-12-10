@@ -1,4 +1,4 @@
-import { forceRedraw, type MouseTrackingMode } from '@hermes/ink'
+import { forceRedraw, type MouseTrackingMode } from '@umbra-hunter/ink'
 import type {
   ConfigFullResponse,
   ConfigSetResponse,
@@ -9,7 +9,7 @@ import type {
   SessionTitleResponse,
   SessionUndoResponse,
   SlashExecResponse
-} from '@hermes/shared/gateway-types'
+} from '@umbra-hunter/shared/gateway-types'
 
 import { DASHBOARD_TUI_MODE, NO_CONFIRM_DESTRUCTIVE } from '../../../config/env.js'
 import { dailyFortune, randomFortune } from '../../../content/fortunes.js'

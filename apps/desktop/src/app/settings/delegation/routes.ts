@@ -1,4 +1,4 @@
-import type { ModelOptionProvider } from '@hermes/shared'
+import type { ModelOptionProvider } from '@umbra-hunter/shared'
 
 import type { DelegationModelMap, DelegationModelRoute, DelegationProfileRoutes } from '@/hermes'
 import { CONTEXT_VARIANT_SUFFIX, contextBudgetLabel } from '@/lib/context-variant'

@@ -1,4 +1,4 @@
-import { colorize } from '@hermes/ink'
+import { colorize } from '@umbra-hunter/ink'
 import { describe, expect, it } from 'vitest'
 
 import {

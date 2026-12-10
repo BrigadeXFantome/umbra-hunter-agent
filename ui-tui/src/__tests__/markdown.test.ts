@@ -1,7 +1,7 @@
 import { PassThrough } from 'stream'
 
-import { Box, Link, renderSync, Text } from '@hermes/ink'
-import { stripAnsi } from '@hermes/shared/ansi'
+import { Box, Link, renderSync, Text } from '@umbra-hunter/ink'
+import { stripAnsi } from '@umbra-hunter/shared/ansi'
 import chalk from 'chalk'
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -459,7 +459,7 @@ describe('Md link labels', () => {
 
 describe('renderTable CJK width alignment', () => {
   it('column starts share the same display offset across CJK rows', async () => {
-    const { stringWidth } = await import('@hermes/ink')
+    const { stringWidth } = await import('@umbra-hunter/ink')
 
     const md = [
       '| 配置 | Config | 状态 |',

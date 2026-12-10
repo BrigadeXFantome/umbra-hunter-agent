@@ -184,9 +184,6 @@ importers:
       '@dnd-kit/utilities':
         specifier: 3.2.2
         version: 3.2.2(react@19.3.0)
-      '@hermes/shared':
-        specifier: workspace:*
-        version: link:../shared
       '@icons-pack/react-simple-icons':
         specifier: 13.15.1
         version: 13.15.1(react@19.3.0)
@@ -223,6 +220,9 @@ importers:
       '@tanstack/react-virtual':
         specifier: 3.14.14
         version: 3.14.14(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@umbra-hunter/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@vscode/codicons':
         specifier: 0.0.45
         version: 0.0.45
@@ -576,15 +576,15 @@ importers:
 
   ui-tui:
     dependencies:
-      '@hermes/ink':
-        specifier: workspace:*
-        version: link:packages/hermes-ink
-      '@hermes/shared':
-        specifier: workspace:*
-        version: link:../apps/shared
       '@nanostores/react':
         specifier: 1.1.0
         version: 1.1.0(nanostores@1.4.2)(react@19.3.0)
+      '@umbra-hunter/ink':
+        specifier: workspace:*
+        version: link:packages/umbra-hunter-ink
+      '@umbra-hunter/shared':
+        specifier: workspace:*
+        version: link:../apps/shared
       ink-text-input:
         specifier: 6.0.0
         version: 6.0.0(ink@7.1.1(@types/react@19.3.0)(react@19.3.0))(react@19.3.0)
@@ -626,7 +626,7 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(@types/node@22.20.5)(jsdom@29.1.1(@noble/hashes@2.4.0))(vite@8.3.4(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  ui-tui/packages/hermes-ink:
+  ui-tui/packages/umbra-hunter-ink:
     dependencies:
       '@alcalzone/ansi-tokenize':
         specifier: 0.1.3
@@ -707,9 +707,6 @@ importers:
 
   web:
     dependencies:
-      '@hermes/shared':
-        specifier: workspace:*
-        version: link:../apps/shared
       '@nous-research/ui':
         specifier: 0.19.1
         version: 0.19.1(@observablehq/plot@0.6.17)(@react-three/fiber@9.8.1(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(three@0.180.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(gsap@3.15.0)(leva@0.10.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(motion@12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(three@0.180.0)
@@ -722,6 +719,9 @@ importers:
       '@tailwindcss/vite':
         specifier: 4.3.3
         version: 4.3.3(vite@8.3.4(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@umbra-hunter/shared':
+        specifier: workspace:*
+        version: link:../apps/shared
       '@xterm/addon-fit':
         specifier: 0.11.0
         version: 0.11.0

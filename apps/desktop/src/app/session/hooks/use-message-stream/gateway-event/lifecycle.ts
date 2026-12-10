@@ -1,5 +1,5 @@
-import type { GatewayEvent } from '@hermes/shared'
-import type { HermesSkin } from '@hermes/shared/skin'
+import type { GatewayEvent } from '@umbra-hunter/shared'
+import type { HermesSkin } from '@umbra-hunter/shared/skin'
 
 import { invalidateContextBreakdown } from '@/app/shell/hooks/use-context-breakdown'
 import { eventSourceMatchesOwner, gatewayEventSource } from '@/lib/replay-gap-owner'

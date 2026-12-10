@@ -1,5 +1,5 @@
-import { stripAnsi } from '@hermes/shared/ansi'
-import { compactNumber } from '@hermes/shared/format'
+import { stripAnsi } from '@umbra-hunter/shared/ansi'
+import { compactNumber } from '@umbra-hunter/shared/format'
 import type {
   BackgroundStartResponse,
   ConfigGetValueResponse,
@@ -9,8 +9,8 @@ import type {
   SessionUsageResponse,
   SlashExecResponse,
   VoiceToggleResponse
-} from '@hermes/shared/gateway-types'
-import { sessionScopedModelArg, TUI_SESSION_MODEL_FLAG } from '@hermes/shared/slash-input'
+} from '@umbra-hunter/shared/gateway-types'
+import { sessionScopedModelArg, TUI_SESSION_MODEL_FLAG } from '@umbra-hunter/shared/slash-input'
 
 import { usageBarsText } from '../../../components/overlayPrimitives.js'
 import { introMsg, toTranscriptMessages } from '../../../domain/messages.js'

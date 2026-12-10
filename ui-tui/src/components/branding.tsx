@@ -1,6 +1,6 @@
-import { Box, Text, useStdout } from '@hermes/ink'
-import { mix } from '@hermes/shared/color'
-import type { SessionInfo } from '@hermes/shared/gateway-types'
+import { Box, Text, useStdout } from '@umbra-hunter/ink'
+import { mix } from '@umbra-hunter/shared/color'
+import type { SessionInfo } from '@umbra-hunter/shared/gateway-types'
 import { useEffect, useState } from 'react'
 import unicodeSpinners from 'unicode-animations'
 

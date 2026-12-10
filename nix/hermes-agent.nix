@@ -224,7 +224,7 @@ let
         locales = toString bundledLocales;
       };
       frontends = {
-        tui = "${hermesTui}/lib/hermes-tui";
+        tui = "${hermesTui}/lib/umbra-hunter-tui";
         web = toString hermesWeb;
         webapp = toString hermesWebapp;
       };

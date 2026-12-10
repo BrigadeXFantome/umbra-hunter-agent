@@ -12,7 +12,7 @@ import { translateBots } from './i18n-test-helper'
 
 const mocks = await vi.hoisted(async () => (await import('./create-agent-test-utils')).createMocks())
 
-vi.mock('@hermes/shared/profile-id', () => ({ PROFILE_ID_ARG_RE: /^zz-[a-z]+$/ }))
+vi.mock('@umbra-hunter/shared/profile-id', () => ({ PROFILE_ID_ARG_RE: /^zz-[a-z]+$/ }))
 vi.mock('@hermes/plugin-sdk', async importOriginal =>
   (await import('./create-agent-test-utils')).sdkMock(await importOriginal(), mocks, () => translateBots)
 )

@@ -1,5 +1,5 @@
-import { Box, Text } from '@hermes/ink'
-import { mix } from '@hermes/shared/color'
+import { Box, Text } from '@umbra-hunter/ink'
+import { mix } from '@umbra-hunter/shared/color'
 import { useEffect, useState } from 'react'
 
 /**

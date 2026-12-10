@@ -6,7 +6,7 @@ import {
   JSON_RPC_METHOD_NOT_FOUND,
   LOCAL_CONNECTION_ID,
   reconnectBackoffDelayMs
-} from '@hermes/shared'
+} from '@umbra-hunter/shared'
 import { useEffect, useRef, useState } from 'react'
 
 import { canonicalOwnerProfile } from '@/api/canonical-protocol'

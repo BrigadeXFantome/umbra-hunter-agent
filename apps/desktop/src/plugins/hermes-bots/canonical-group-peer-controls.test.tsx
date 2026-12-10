@@ -1,5 +1,5 @@
 import type * as HermesSdk from '@hermes/plugin-sdk'
-import { jsonRpcErrorFromFrame } from '@hermes/shared'
+import { jsonRpcErrorFromFrame } from '@umbra-hunter/shared'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
