@@ -11,7 +11,7 @@ import subprocess
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-OFFICIAL = "https://github.com/NousResearch/hermes-agent.git"
+OFFICIAL = "https://github.com/BrigadeXFantome/umbra-hunter-agent.git"
 
 pytestmark = pytest.mark.platforms("posix")
 
@@ -55,7 +55,7 @@ def test_install_lands_on_the_latest_stable_release(tmp_path, side, start, args,
     commits["tip"] = _git(origin, "rev-parse", "HEAD")
     (home / ".gitconfig").write_text(f'[url "file://{origin}"]\n  insteadOf = {OFFICIAL}\n', encoding="utf-8")
     (bin_dir / "curl").write_text(
-        '#!/bin/sh\ncase "$*" in *api.github.com*) printf \'{\\n  "tag_name": "v1.2.3",\\n}\\n\';; *) exit 22;; esac\n',
+        '#!/bin/sh\ncase "$*" in *api.github.com/repos/BrigadeXFantome/umbra-hunter-agent/releases/latest*) printf \'{\\n  "tag_name": "v1.2.3",\\n}\\n\';; *) exit 22;; esac\n',
         encoding="utf-8")
     (bin_dir / "curl").chmod(0o755)
     env = {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "HOME": str(home), "NO_COLOR": "1",

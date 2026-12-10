@@ -81,14 +81,14 @@ For a command-line only install without Hermes Desktop, run:
 
 #### Linux / macOS / WSL2
 ```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/BrigadeXFantome/umbra-hunter-agent/main/scripts/install.sh | bash
 ```
 
 #### Windows (native)
 
 Run in powershell:
 ```powershell
-iex (irm https://hermes-agent.nousresearch.com/install.ps1) 
+iex (irm https://raw.githubusercontent.com/BrigadeXFantome/umbra-hunter-agent/main/scripts/install.ps1)
 ```
 
 If you want to install & run Hermes Desktop after a command-line only install, simply run
@@ -134,7 +134,7 @@ also invoke setup and gateway configuration. `--non-interactive` on POSIX, or
 `--include-desktop` / `-IncludeDesktop` stage builds the desktop from source.
 
 On a terminal the scripts show one status line per step and write the output
-of git, uv and the builds to `logs/install.log` under the Hermes data
+of git, uv and the builds to `logs/install.log` under the Umbra Hunter data
 directory; a failed step prints its last lines and the log path. CI (`CI` or
 `GITHUB_ACTIONS` set), redirected output, `--verbose` / `-Verbose` or
 `HERMES_INSTALL_VERBOSE=1` stream everything instead.
@@ -143,15 +143,18 @@ directory; a failed step prints its last lines and the log path. CI (`CI` or
 
 | Method | Code | CLI entry point | Default user data |
 |---|---|---|---|
-| POSIX source script | `~/.hermes/hermes-agent/` | `~/.local/bin/hermes` wrapper | `~/.hermes/` |
-| Windows source script | `%LOCALAPPDATA%\hermes\hermes-agent\` | `%LOCALAPPDATA%\hermes\bin\` | `%LOCALAPPDATA%\hermes\` |
+| POSIX source script | `~/.umbra-hunter/hermes-agent/` | `~/.local/bin/umbra-hunter` wrapper (`hermes` alias) | `~/.umbra-hunter/` |
+| Windows source script | `%LOCALAPPDATA%\UmbraHunter\hermes-agent\` | `%LOCALAPPDATA%\UmbraHunter\bin\umbra-hunter` (`hermes` alias) | `%LOCALAPPDATA%\UmbraHunter\` |
 | Desktop bundle (macOS / Windows) | Inside the installed app package | Packaged launchers; Windows execution aliases | Platform default Hermes data directory |
 | Linux AppImage bundle | `agent-payload` unpacked on each build's first FUSE-mounted launch into `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/` (default `~/.local/share/hermes/bundles/`); an extracted AppImage runs it in place | Symlinks in `~/.local/bin/`: `hermes` (stable), `hermes-canary` (canary), `hermes-<short-sha>` (local and other commit builds) | `~/.hermes/` |
 | Docker | `/opt/hermes/` | Image entrypoint and `hermes` shim | Mounted `/opt/data/` |
 | Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.hermes/` |
 
-`HERMES_HOME` selects user data. The POSIX script's `--dir` selects its source
-checkout independently. Windows provides `-HermesHome` and `-InstallDir`.
+`UMBRA_HUNTER_HOME` selects user data (`HERMES_HOME` remains a transition
+fallback). The POSIX script's `--dir` selects its source checkout independently.
+Windows provides `-HermesHome` and `-InstallDir`. Existing `~/.hermes` data is
+not removed or overwritten automatically; preview its explicit migration with
+`umbra-hunter migrate-home --dry-run`, then run `umbra-hunter migrate-home`.
 Running the POSIX script as root does not select an automatic FHS layout:
 it uses root's home unless you provide an explicit source path.
 
@@ -248,7 +251,7 @@ configuration, and launcher must belong to that user.
 2. As the service user, run the regular installer:
 
    ```bash
-   curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/BrigadeXFantome/umbra-hunter-agent/main/scripts/install.sh | bash
    ```
 
 3. Add the actual launcher directory to the service user's shell environment:
