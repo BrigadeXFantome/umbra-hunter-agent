@@ -13,8 +13,9 @@ import urllib.request
 from umbra_hunter.update_channel import STABLE_TAG_RE, is_canary_tag
 
 logger = logging.getLogger(__name__)
-_PUBLIC_BASE = "https://hermes-assets.nousresearch.com"
-OFFICIAL_REPOSITORY = "NousResearch/hermes-agent"
+_PUBLIC_BASE: str | None = None
+OFFICIAL_REPOSITORY = "BrigadeXFantome/umbra-hunter-agent"
+LEGACY_UPSTREAM_REPOSITORY = "NousResearch/hermes-agent"
 _GITHUB_ORIGIN = re.compile(
     r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)"
     r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", re.IGNORECASE,
@@ -22,20 +23,36 @@ _GITHUB_ORIGIN = re.compile(
 _SHA = re.compile(r"[0-9a-f]{40}")
 
 
-def source_repository(git_cmd=None, cwd=None) -> str:
-    """GitHub forks own their releases; other origins must mirror official tags."""
-    if git_cmd is not None:
-        from umbra_hunter.source_check import source_git_env
+def repository_from_url(url: str | None) -> str | None:
+    """Return a GitHub ``owner/repository`` origin, or None for other remotes."""
+    match = _GITHUB_ORIGIN.fullmatch(url.strip()) if url else None
+    return match[1] if match else None
 
-        result = subprocess.run(
-            [*git_cmd, "config", "--get", "remote.origin.url"], cwd=cwd,
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
-            stdin=subprocess.DEVNULL, env=source_git_env(),
-            check=False,
-        )
-        match = _GITHUB_ORIGIN.fullmatch(result.stdout.strip())
-        if result.returncode == 0 and match:
-            return match[1]
+
+def is_legacy_upstream_url(url: str | None) -> bool:
+    """True only for the former Hermes product repository, not its third-party dependencies."""
+    repository = repository_from_url(url)
+    return repository is not None and repository.casefold() == LEGACY_UPSTREAM_REPOSITORY.casefold()
+
+
+def _origin_repository(git_cmd, cwd) -> str | None:
+    if git_cmd is None:
+        return None
+    from umbra_hunter.source_check import source_git_env
+
+    result = subprocess.run(
+        [*git_cmd, "config", "--get", "remote.origin.url"], cwd=cwd,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+        stdin=subprocess.DEVNULL, env=source_git_env(), check=False,
+    )
+    return repository_from_url(result.stdout.strip()) if result.returncode == 0 else None
+
+
+def source_repository(git_cmd=None, cwd=None) -> str:
+    """Use a GitHub checkout's own releases; the former upstream maps to Umbra Hunter."""
+    repository = _origin_repository(git_cmd, cwd)
+    if repository is not None and repository.casefold() != LEGACY_UPSTREAM_REPOSITORY.casefold():
+        return repository
     return OFFICIAL_REPOSITORY
 
 
@@ -77,6 +94,8 @@ def _resolve_channel(name: str, repository: str):
     """
     from umbra_hunter.release_channels import ChannelReader
 
+    if _PUBLIC_BASE is None:
+        raise ValueError("Umbra Hunter preview-channel feeds are not configured; use stable or main.")
     return ChannelReader(_PUBLIC_BASE, repository=repository).resolve(name)
 
 
@@ -330,6 +349,8 @@ def _published_fallback(channel: str, base: str) -> dict:
 
 
 def _release_pointer(channel: str) -> tuple[str | None, str | None]:
+    if _PUBLIC_BASE is None:
+        return None, None
     # Stable's completion job writes this before publishing the GitHub draft.
     # Publication is checked separately, so that interval fails closed.
     if channel == "stable":

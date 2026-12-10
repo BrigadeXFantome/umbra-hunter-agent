@@ -16,14 +16,14 @@ import pytest
 
 pytestmark = pytest.mark.real_release_channels
 
-_OFFICIAL_URL = "https://github.com/NousResearch/hermes-agent.git"
+_OFFICIAL_URL = "https://github.com/BrigadeXFantome/umbra-hunter-agent.git"
 _STABLE_CHANNEL = "/releases/channels/stable.json"
 _MAIN_CHANNEL = "/releases/channels/main.json"
 
 
 def _source_main_record() -> dict:
     return {
-        "schema": 1, "name": "main", "repository": "NousResearch/hermes-agent",
+        "schema": 1, "name": "main", "repository": "BrigadeXFantome/umbra-hunter-agent",
         "policy": "source-branch", "state": "active", "revision": 1, "nextSequence": 1,
         "identity": None, "head": None, "delivery": {"kind": "source-branch", "branch": "main"},
     }
@@ -31,7 +31,7 @@ def _source_main_record() -> dict:
 
 def _stable_release_record(commit: str, version: str = "0.23.6") -> dict:
     return {
-        "schema": 1, "name": "stable", "repository": "NousResearch/hermes-agent",
+        "schema": 1, "name": "stable", "repository": "BrigadeXFantome/umbra-hunter-agent",
         "policy": "release", "state": "active", "revision": 1, "nextSequence": 1,
         "identity": {"version": version, "tag": f"v{version}", "commit": commit, "buildId": "a" * 32},
         "head": {"version": version, "tag": f"v{version}", "commit": commit, "buildId": "a" * 32},
@@ -109,14 +109,14 @@ def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
     responses = {
         _STABLE_CHANNEL: (200, _stable_release_record(release_sha, "0.23.6")),
         _MAIN_CHANNEL: (200, _source_main_record()),
-        "/repos/NousResearch/hermes-agent/releases/latest": (
+        "/repos/BrigadeXFantome/umbra-hunter-agent/releases/latest": (
             200, {"tag_name": "v0.23.6", "draft": False, "prerelease": False},
         ),
-        "/repos/NousResearch/hermes-agent/commits/v0.23.6": (
+        "/repos/BrigadeXFantome/umbra-hunter-agent/commits/v0.23.6": (
             200, {"sha": release_sha},
         ),
-        "/repos/NousResearch/hermes-agent/commits/main": (200, upstream_sha),
-        f"/repos/NousResearch/hermes-agent/compare/{installed_sha}...{upstream_sha}": (
+        "/repos/BrigadeXFantome/umbra-hunter-agent/commits/main": (200, upstream_sha),
+        f"/repos/BrigadeXFantome/umbra-hunter-agent/compare/{installed_sha}...{upstream_sha}": (
             200,
             {
                 "ahead_by": 1,
@@ -152,7 +152,7 @@ def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
 
     def local(request, *args, **kwargs):
         url = urlsplit(request.full_url)
-        assert url.hostname in {"api.github.com", "hermes-assets.nousresearch.com", "raw.githubusercontent.com"}
+        assert url.hostname in {"api.github.com", "raw.githubusercontent.com"}
         rewritten = urllib.request.Request(
             f"http://127.0.0.1:{server.server_port}{url.path}" + (f"?{url.query}" if url.query else ""),
             headers=dict(request.header_items()),
@@ -255,6 +255,43 @@ def test_named_profile_source_check_and_rest_invalidate_poisoned_stable_cache(of
     refreshed_rest = json.loads(cache_file.read_text(encoding="utf-8"))
     assert refreshed_rest["identity"]["channel"] == "main"
     assert refreshed_rest["identity"]["forwardOnly"] is False
+
+
+def test_legacy_upstream_source_check_is_disabled_without_remote_requests(
+        official_checkout, monkeypatch):
+    from umbra_hunter import source_check, source_releases
+
+    official_checkout.git(
+        "remote", "set-url", "origin", "https://github.com/NousResearch/hermes-agent.git")
+    monkeypatch.setattr(
+        source_check, "_request",
+        lambda *_args, **_kwargs: pytest.fail("the legacy upstream must not be queried"),
+    )
+
+    assert source_releases.source_repository(["git"], official_checkout.repo) == (
+        "BrigadeXFantome/umbra-hunter-agent")
+    result = source_check.check_for_updates(
+        install_root=official_checkout.repo, home=official_checkout.root, force=True)
+    assert result["reason"] == "legacy-upstream-disabled"
+    assert "Set origin to https://github.com/BrigadeXFantome/umbra-hunter-agent.git" in result["message"]
+
+
+def test_update_apply_refuses_legacy_origin_before_local_churn(official_checkout, monkeypatch, capsys):
+    from umbra_hunter import _subprocess_compat, main, update_cmd
+
+    official_checkout.git(
+        "remote", "set-url", "origin", "https://github.com/NousResearch/hermes-agent.git")
+    monkeypatch.setattr(main, "PROJECT_ROOT", official_checkout.repo)
+    monkeypatch.setattr(_subprocess_compat, "expose_pm_git", lambda *_args: None)
+    monkeypatch.setattr(update_cmd, "_map_ssl_cert_file_for_git", lambda *_args: None)
+    monkeypatch.setattr(update_cmd, "_discard_lockfile_churn",
+                        lambda *_args, **_kwargs: pytest.fail("legacy origin must be refused first"))
+
+    with pytest.raises(SystemExit) as exc:
+        update_cmd._prepare_git_command()
+
+    assert exc.value.code == 1
+    assert "Updates from NousResearch/hermes-agent are disabled." in capsys.readouterr().out
 
 
 def test_root_channel_beats_conflicting_profile_record_across_check_and_cli(official_checkout, monkeypatch):

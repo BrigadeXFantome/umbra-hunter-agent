@@ -18,7 +18,9 @@ import urllib.error
 import urllib.request
 
 from umbra_hunter_constants import get_hermes_home
-from umbra_hunter.source_releases import OFFICIAL_REPOSITORY, _GITHUB_ORIGIN, resolve_source_target
+from umbra_hunter.source_releases import (
+    OFFICIAL_REPOSITORY, _GITHUB_ORIGIN, is_legacy_upstream_url, resolve_source_target,
+)
 
 logger = logging.getLogger(__name__)
 UPDATE_AVAILABLE_NO_COUNT = -1
@@ -672,6 +674,15 @@ def check_for_updates(*, install_root: Path | None = None, home: Path | None = N
         result["channel"] = channel
     else:
         result["branch"] = selected_branch
+    if is_legacy_upstream_url(co.origin):
+        return {
+            **result,
+            "reason": "legacy-upstream-disabled",
+            "message": (
+                "Updates from NousResearch/hermes-agent are disabled. Set origin to "
+                f"https://github.com/{OFFICIAL_REPOSITORY}.git to use Umbra Hunter updates."
+            ),
+        }
     identity = {"root": str(root), "home": str(home), "head": co.head, "origin": co.origin, "branch": selected_branch,
                 "channel": channel, "embedded": embedded, "branchOverride": branch is not None, "channelProtocol": 4,
                 "forwardOnly": forward_only}

@@ -603,6 +603,17 @@ def _source_update_channel(args=None, *, channel=None, branch_explicit=False) ->
     return resolve_update_channel(read_channel_config(), _m().PROJECT_ROOT)
 
 
+def _refuse_legacy_upstream_update(origin_url: str | None) -> bool:
+    from umbra_hunter.source_releases import OFFICIAL_REPOSITORY, is_legacy_upstream_url
+
+    if not is_legacy_upstream_url(origin_url):
+        return False
+    print("✗ Updates from NousResearch/hermes-agent are disabled.")
+    print(f"  Set origin to https://github.com/{OFFICIAL_REPOSITORY}.git before updating.")
+    _record_stop("legacy_upstream_disabled")
+    return True
+
+
 def _cmd_update_check(branch: str = "main", *, branch_explicit: bool = False, channel=None):
     """Implement ``hermes update --check``: fetch and report without installing.
 
@@ -634,6 +645,8 @@ def _cmd_update_check(branch: str = "main", *, branch_explicit: bool = False, ch
         sys.exit(1)
 
     git_cmd = _base_git_cmd()
+    if _refuse_legacy_upstream_update(_m()._get_origin_url(git_cmd, root)):
+        sys.exit(1)
     # The check fetches over HTTPS too; give git the same CA bundle Python
     # uses, or --check fails where the apply path succeeds (see
     # _map_ssl_cert_file_for_git).
@@ -1586,7 +1599,8 @@ def _prepare_git_command(*, checkout_move=None) -> tuple[bool, list, bool]:
     use_zip_update = not git_dir.exists()
     if use_zip_update and sys.platform != "win32":
         print("✗ Not a git repository. Please reinstall:")
-        print("  curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash")
+        print("  curl -fsSL https://raw.githubusercontent.com/BrigadeXFantome/umbra-hunter-agent/"
+              "main/scripts/install.sh | bash")
         _record_stop("not_git_checkout")
         sys.exit(1)
 
@@ -1611,12 +1625,15 @@ def _prepare_git_command(*, checkout_move=None) -> tuple[bool, list, bool]:
         _record_stop("not_git_checkout")
         sys.exit(1)
 
+    origin_url = _m()._get_origin_url(git_cmd, _m().PROJECT_ROOT)
+    if _refuse_legacy_upstream_update(origin_url):
+        sys.exit(1)
+
     # Before stash/branch logic: npm rewrites package-lock.json non-deterministically and
     # line-ending churn is machine-made dirt; both would otherwise force an autostash every update.
     _discard_lockfile_churn(git_cmd, _m().PROJECT_ROOT, checkout_move=checkout_move)
     _normalize_managed_eol(git_cmd, _m().PROJECT_ROOT, checkout_move=checkout_move)
 
-    origin_url = _m()._get_origin_url(git_cmd, _m().PROJECT_ROOT)
     is_fork = _is_fork(origin_url)
 
     if is_fork:
@@ -1917,7 +1934,8 @@ def _cmd_update_impl(args, gateway_mode: bool):
         if fetch_result.returncode != 0:
             if is_partial_clone_pack_objects_crash(fetch_result.stderr or ""):
                 print("✗ git still crashed after marking this checkout's packs. See 'Fetch fails with"
-                      " should_include_obj' in https://hermes-agent.nousresearch.com/docs/getting-started/updating")
+                      " should_include_obj' in https://github.com/BrigadeXFantome/umbra-hunter-agent/"
+                      "blob/main/website/docs/getting-started/updating.md")
             _print_fetch_failure(fetch_result.stderr, git_cmd=git_cmd, root=_m().PROJECT_ROOT)
             _record_stop("git_timeout" if fetch_result.returncode == 124 else "disk_full"
                          if "No space left on device" in (fetch_result.stderr or "") else "fetch_failed")

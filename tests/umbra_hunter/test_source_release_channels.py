@@ -59,13 +59,13 @@ def releases(tmp_path, monkeypatch, request):
         responses[f"/releases/{channel}/index.html"] = (
             f'<meta name="hermes-build" content="{tag}">'
         )
-        responses[f"/repos/NousResearch/hermes-agent/releases/tags/{tag}"] = {
+        responses[f"/repos/BrigadeXFantome/umbra-hunter-agent/releases/tags/{tag}"] = {
             "tag_name": tag, "draft": False, "prerelease": channel == "canary",
         }
-        responses[f"/repos/NousResearch/hermes-agent/commits/{tag}"] = {
+        responses[f"/repos/BrigadeXFantome/umbra-hunter-agent/commits/{tag}"] = {
             "sha": commits[1 if channel == "stable" else 2],
         }
-    responses["/repos/NousResearch/hermes-agent/releases/latest"] = {
+    responses["/repos/BrigadeXFantome/umbra-hunter-agent/releases/latest"] = {
         "tag_name": tags["stable"], "draft": False, "prerelease": False,
     }
     responses["/releases/stable/release-candidates.json"] = {
@@ -87,6 +87,8 @@ def releases(tmp_path, monkeypatch, request):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    from umbra_hunter import source_releases
+    monkeypatch.setattr(source_releases, "_PUBLIC_BASE", f"http://127.0.0.1:{server.server_port}")
     open_url = urllib.request.urlopen
 
     def local_urlopen(request, *args, **kwargs):
@@ -98,7 +100,6 @@ def releases(tmp_path, monkeypatch, request):
     monkeypatch.setattr(urllib.request, "urlopen", local_urlopen)
     # Legacy pointer tests below retain their HTTP/tag boundary. New CLI callers
     # consume the protocol reader, whose complete schema is tested independently.
-    from umbra_hunter import source_releases
     def resolve_channel(name, repository):
         record = {"name": name, "repository": repository, "state": "active",
                   "policy": "source-branch" if name == "main" else "preview"}
@@ -214,7 +215,7 @@ def test_zip_fallback_keeps_selected_repository_and_commit(releases, monkeypatch
 
 @pytest.mark.parametrize("git_cmd", [["git"], None], ids=["git", "no-git"])
 def test_selected_draft_never_falls_back_to_other_tags(releases, git_cmd):
-    releases.responses[f"/repos/NousResearch/hermes-agent/releases/tags/{releases.tags['stable']}"]["draft"] = True
+    releases.responses[f"/repos/BrigadeXFantome/umbra-hunter-agent/releases/tags/{releases.tags['stable']}"]["draft"] = True
     assert resolve_source_release("stable", git_cmd, releases.root) == (None, None)
     assert not any("/tags?" in path for path in releases.requests)
 
@@ -228,6 +229,7 @@ def test_main_check_still_uses_branch_without_release_requests(releases, capsys)
 
 @pytest.mark.parametrize("channel", ["stable", "canary"])
 def test_origin_tag_cannot_substitute_a_fork_commit(releases, channel):
+    _track_official_origin(releases)
     git(releases.origin, "tag", "-f", releases.tags[channel], releases.commits[3])
     assert resolve_source_release(channel, ["git"], releases.root) == (None, None)
     # Without git, the same selection remains pinned to the official commit.
@@ -240,9 +242,9 @@ def test_origin_tag_cannot_substitute_a_fork_commit(releases, channel):
 def test_missing_pointers_fall_back_only_to_published_releases(releases, channel):
     releases.responses.pop("/releases/stable/release-candidates.json")
     releases.responses.pop(f"/releases/{channel}/index.html")
-    published = releases.responses[f"/repos/NousResearch/hermes-agent/releases/tags/{releases.tags[channel]}"]
-    releases.responses["/repos/NousResearch/hermes-agent/releases/latest"] = published
-    releases.responses["/repos/NousResearch/hermes-agent/releases?per_page=100&page=1"] = [
+    published = releases.responses[f"/repos/BrigadeXFantome/umbra-hunter-agent/releases/tags/{releases.tags[channel]}"]
+    releases.responses["/repos/BrigadeXFantome/umbra-hunter-agent/releases/latest"] = published
+    releases.responses["/repos/BrigadeXFantome/umbra-hunter-agent/releases?per_page=100&page=1"] = [
         {"tag_name": "canary.20260912T125822Z-v99.0.1", "draft": True, "prerelease": True},
         published,
     ]
@@ -250,11 +252,11 @@ def test_missing_pointers_fall_back_only_to_published_releases(releases, channel
         releases.tags[channel], releases.commits[1 if channel == "stable" else 2],
     )
     assert not any("/tags?" in path for path in releases.requests)
-    assert f"/repos/NousResearch/hermes-agent/releases/tags/{releases.tags[channel]}" not in releases.requests
+    assert f"/repos/BrigadeXFantome/umbra-hunter-agent/releases/tags/{releases.tags[channel]}" not in releases.requests
 
 
 def _track_official_origin(releases):
-    official = "https://github.com/NousResearch/hermes-agent.git"
+    official = "https://github.com/BrigadeXFantome/umbra-hunter-agent.git"
     git(releases.root, "remote", "set-url", "origin", official)
     git(releases.root, "config", f"url.{releases.origin.as_uri()}.insteadOf", official)
 
@@ -273,6 +275,14 @@ def test_stable_is_the_latest_published_github_release_without_r2(releases):
     target = source_releases.resolve_source_target("stable", ["git"], releases.root)
     assert (target.commit, target.version) == (releases.commits[1], "1.2.3")
     assert not any(path.startswith("/releases/") for path in releases.requests)
+
+
+def test_preview_channels_fail_closed_when_no_public_feed_is_configured(monkeypatch):
+    from umbra_hunter import source_releases
+
+    monkeypatch.setattr(source_releases, "_PUBLIC_BASE", None)
+    with pytest.raises(ValueError, match="preview-channel feeds are not configured"):
+        source_releases.resolve_source_target("canary", repository="BrigadeXFantome/umbra-hunter-agent")
 
 
 @pytest.mark.parametrize("start,expected", [(0, 1), (3, 3)], ids=["behind-release", "newer-than-release"])

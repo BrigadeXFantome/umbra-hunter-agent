@@ -339,8 +339,8 @@ def test_running_revision_is_not_applied_to_an_explicit_target(installation, mon
     assert check_for_updates(install_root=linked, home=home)["currentSha"] == head
     # Default invocation retains the Nix revision probe even without a Git checkout.
     monkeypatch.setattr("umbra_hunter.config.get_project_root", lambda: home)
-    responses[MAIN_CHANNEL] = (200, source_channel("main", "NousResearch/hermes-agent"))
-    responses["/repos/NousResearch/hermes-agent/commits/main"] = (200, "e" * 40)
+    responses[MAIN_CHANNEL] = (200, source_channel("main", "BrigadeXFantome/umbra-hunter-agent"))
+    responses["/repos/BrigadeXFantome/umbra-hunter-agent/commits/main"] = (200, "e" * 40)
     assert check_for_updates(home=home)["behind"] == 0
 
 
@@ -473,7 +473,7 @@ def test_embedded_revision_keeps_https_ref_advertisement_recovery(installation, 
     monkeypatch.setenv("HERMES_REVISION", head)
     monkeypatch.setattr("umbra_hunter.config.get_project_root", lambda: home)
     monkeypatch.setattr("umbra_hunter.config.detect_install_method", lambda root: "nix")
-    responses[MAIN_CHANNEL] = (200, source_channel("main", "NousResearch/hermes-agent"))
+    responses[MAIN_CHANNEL] = (200, source_channel("main", "BrigadeXFantome/umbra-hunter-agent"))
     probes = []
 
     def advertise(args, **kwargs):
@@ -485,7 +485,7 @@ def test_embedded_revision_keeps_https_ref_advertisement_recovery(installation, 
     assert check_for_updates(home=home)["behind"] == 0
     assert len(probes) == 1
     assert "ls-remote" in probes[0][0]
-    assert "https://github.com/NousResearch/hermes-agent.git" in probes[0][0]
+    assert "https://github.com/BrigadeXFantome/umbra-hunter-agent.git" in probes[0][0]
     assert probes[0][1]["owned"] is True
     assert probes[0][1]["env"]["GIT_TERMINAL_PROMPT"] == "0"
 
@@ -509,13 +509,16 @@ def test_malformed_optional_changelog_and_cache_do_not_hide_the_update(installat
                         f"/repos/fixture/fork/compare/{head}...{'a' * 40}"] * 2
 
 
-@pytest.mark.parametrize("repository,heals", [("NousResearch/hermes-agent", True), ("fixture/fork", False)])
+@pytest.mark.parametrize("repository,heals", [
+    ("BrigadeXFantome/umbra-hunter-agent", True), ("fixture/fork", False),
+])
 def test_official_ssh_healing_uses_public_https_without_retargeting_forks(installation, monkeypatch, repository, heals):
     from umbra_hunter.source_check import check_for_updates
     from umbra_hunter.update_channel import set_install_channel
     root, linked, home, _base, head, responses, _requests, git = installation
     git("remote", "set-url", "origin", f"git@github.com:{repository}.git")
-    git("config", f"url.{root.as_uri()}.insteadOf", "https://github.com/NousResearch/hermes-agent.git")
+    git("config", f"url.{root.as_uri()}.insteadOf",
+        "https://github.com/BrigadeXFantome/umbra-hunter-agent.git")
     # The branch heal is a main-channel concern; an official checkout's default is stable.
     set_install_channel("main", linked)
     monkeypatch.setenv("GIT_SSH_COMMAND", "false")
@@ -619,7 +622,7 @@ def test_stable_release_the_checkout_already_contains_is_a_rollback(installation
     git("tag", "v1.2.3", shas[release], cwd=bare)
     git("remote", "set-url", "origin", str(bare))
     git("checkout", "-q", "--detach", shas[on])
-    api = "/repos/NousResearch/hermes-agent"
+    api = "/repos/BrigadeXFantome/umbra-hunter-agent"
     responses[f"{api}/releases/latest"] = (200, {"draft": False, "prerelease": False, "tag_name": "v1.2.3"})
     responses[f"{api}/commits/v1.2.3"] = (200, {"sha": shas[release]})
 
@@ -661,7 +664,7 @@ def test_stable_release_the_updater_refuses_is_held_not_offered(
     git("checkout", "-q", "main")
     if ledgered:
         _ledgered_store(sibling)
-    api = "/repos/NousResearch/hermes-agent"
+    api = "/repos/BrigadeXFantome/umbra-hunter-agent"
     responses[f"{api}/releases/latest"] = (200, {"draft": False, "prerelease": False, "tag_name": "v1.2.3"})
     responses[f"{api}/commits/v1.2.3"] = (200, {"sha": release})
 
@@ -717,15 +720,15 @@ def test_an_unfetched_release_is_judged_from_github(installation, tmp_path, monk
     git("remote", "set-url", "origin", str(bare))
     assert subprocess.run(["git", "cat-file", "-e", f"{release}^{{commit}}"], cwd=root,
                           stderr=subprocess.DEVNULL, check=False).returncode != 0
-    api = "/repos/NousResearch/hermes-agent"
+    api = "/repos/BrigadeXFantome/umbra-hunter-agent"
     responses[f"{api}/releases/latest"] = (200, {"draft": False, "prerelease": False, "tag_name": "v1.2.3"})
     responses[f"{api}/commits/v1.2.3"] = (200, {"sha": release})
     responses[f"{api}/compare/{git('rev-parse', 'HEAD')}...{release}"] = (200, {"status": "diverged"})
     responses[f"{api}/git/trees/{release}"] = (200, {"truncated": False, "tree": [
         {"path": "umbra_hunter_state.py", "type": "blob"}, {"path": "umbra_hunter_state_common.py", "type": "blob"},
         {"path": "run_agent.py", "type": "blob"}]})
-    responses[f"/NousResearch/hermes-agent/{release}/umbra_hunter_state.py"] = (200, "from umbra_hunter_state_common import *\n")
-    responses[f"/NousResearch/hermes-agent/{release}/umbra_hunter_state_common.py"] = (
+    responses[f"/BrigadeXFantome/umbra-hunter-agent/{release}/umbra_hunter_state.py"] = (200, "from umbra_hunter_state_common import *\n")
+    responses[f"/BrigadeXFantome/umbra-hunter-agent/{release}/umbra_hunter_state_common.py"] = (
         200, "SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS sessions (id)'\n")
     if ledgered:
         _ledgered_store(home)
@@ -772,14 +775,14 @@ def test_an_unfetched_release_costs_no_missing_object_lookup(installation, tmp_p
         f'case " $* " in *{release}*) case " $* " in *" --missing=print "*) ;; *) sleep 60;; esac;; esac\n'
         'exec git "$@"\n', encoding="utf-8")
     walking_git.chmod(0o755)
-    api = "/repos/NousResearch/hermes-agent"
+    api = "/repos/BrigadeXFantome/umbra-hunter-agent"
     responses[f"{api}/releases/latest"] = (200, {"draft": False, "prerelease": False, "tag_name": "v1.2.3"})
     responses[f"{api}/commits/v1.2.3"] = (200, {"sha": release})
     # Beside this checkout's history: the default channel's forward-only pin offers it, not HEAD.
     responses[f"{api}/compare/{release}...{git('rev-parse', 'HEAD')}"] = (200, {"status": "diverged"})
     responses[f"{api}/git/trees/{release}"] = (200, {"truncated": False, "tree": [
         {"path": "umbra_hunter_state.py", "type": "blob"}]})
-    responses[f"/NousResearch/hermes-agent/{release}/umbra_hunter_state.py"] = (
+    responses[f"/BrigadeXFantome/umbra-hunter-agent/{release}/umbra_hunter_state.py"] = (
         200, "SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS sessions (id)'\n")
     _ledgered_store(home)
 
@@ -797,7 +800,7 @@ def test_runtime_lookup_has_one_deadline_with_bounded_parallel_reads(installatio
 
     _root, _linked, home, _base, sha, responses, _requests, _git = installation
     tree = f"/repos/fixture/fork/git/trees/{sha}"
-    paths = [f"hermes_state_{i}.py" for i in range(12)]
+    paths = [f"umbra_hunter_state_{i}.py" for i in range(12)]
     responses[tree] = (200, {"tree": [{"path": path, "type": "blob"} for path in paths]})
     release = threading.Event()
     overlapped = threading.Event()

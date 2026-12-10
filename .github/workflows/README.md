@@ -117,10 +117,13 @@ did not select it. In release mode a skipped required job **fails** the gate
 
 - `ci.yaml` runs PR-controlled code. It never gets `secrets: inherit` or
   GitHub App credentials. Do not add them.
+- Core plugin-catalog automation and live-provider canaries are scoped to
+  `BrigadeXFantome/umbra-hunter-agent`. Product publishing workflows that still
+  target upstream-owned registries or hosted services remain upstream-gated
+  until Umbra Hunter destinations are configured.
 - Jobs that need secrets either run only on `main` pushes or dispatches
-  (`docker.yml` publish, `archive-inputs.yml`, `deploy-site.yml`) or check the
-  repo (`github.repository == 'NousResearch/hermes-agent'`). On a fork they
-  skip.
+  (`docker.yml` publish, `archive-inputs.yml`, `deploy-site.yml`) or use an
+  explicit repository gate. Other forks skip.
 - Jobs that need R2 read the secret into job `env` and skip their steps when
   it is empty (a job-level `if:` cannot read `secrets`). This applies to
   `archive-inputs`, the `canary-release` R2 prune, and
